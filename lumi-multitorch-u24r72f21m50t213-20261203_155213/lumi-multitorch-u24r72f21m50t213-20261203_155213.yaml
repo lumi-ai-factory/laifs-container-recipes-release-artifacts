@@ -1,0 +1,2554 @@
+name: "lumi-multitorch-u24r72f21m50t213"
+tag: "20261203_155213"
+release: "lumi-multitorch-u24r72f21m50t213-20261203_155213"
+desc: |
+  GPU-enabled and MPI-capable PyTorch container images for the LUMI
+  supercomputer, developed by the LUMI AI Factory. The images are built from
+  public recipes, and all build artifacts are public: the recipe, the
+  Containerfiles, the build logs and the images themselves. They are available
+  as SIF images on LUMI and as OCI images on
+  [Docker Hub](https://hub.docker.com/r/lumiaifactory/lumi-multitorch).
+
+  ### Using the images
+
+  On LUMI, the SIF images of this release are in `/appl/local/laifs/containers/lumi-multitorch-u24r72f21m50t213-20261203_155213`.
+
+  Example:
+    ```
+    uan:~> srun --gpus-per-task=2 <other srun args> singularity \
+      run <singularity args> <path to sif image> \
+        python -c 'import torch; print("num gpus:", torch.cuda.device_count())'
+    [...]
+    num gpus: 2
+    ```
+
+  On Docker Hub, the images are in the repository
+  `docker.io/lumiaifactory/lumi-multitorch`, with these tags:
+
+  | Image | This build | Latest build of this digest | Latest build |
+  |---|---|---|---|
+  | rocm | [`rocm-u24r72f21m50t213-20261203_155213`](https://hub.docker.com/r/lumiaifactory/lumi-multitorch/tags?name=rocm-u24r72f21m50t213-20261203_155213) | `rocm-u24r72f21m50t213` | `rocm` |
+  | libfabric | [`libfabric-u24r72f21m50t213-20261203_155213`](https://hub.docker.com/r/lumiaifactory/lumi-multitorch/tags?name=libfabric-u24r72f21m50t213-20261203_155213) | `libfabric-u24r72f21m50t213` | `libfabric` |
+  | mpich | [`mpich-u24r72f21m50t213-20261203_155213`](https://hub.docker.com/r/lumiaifactory/lumi-multitorch/tags?name=mpich-u24r72f21m50t213-20261203_155213) | `mpich-u24r72f21m50t213` | `mpich` |
+  | torch | [`torch-u24r72f21m50t213-20261203_155213`](https://hub.docker.com/r/lumiaifactory/lumi-multitorch/tags?name=torch-u24r72f21m50t213-20261203_155213) | `torch-u24r72f21m50t213` | `torch` |
+  | full | [`full-u24r72f21m50t213-20261203_155213`](https://hub.docker.com/r/lumiaifactory/lumi-multitorch/tags?name=full-u24r72f21m50t213-20261203_155213) | `full-u24r72f21m50t213` | `full` |
+  | plus | [`plus-u24r72f21m50t213-20261203_155213`](https://hub.docker.com/r/lumiaifactory/lumi-multitorch/tags?name=plus-u24r72f21m50t213-20261203_155213) | `plus-u24r72f21m50t213` | `plus` |
+
+  For example: `docker pull lumiaifactory/lumi-multitorch:full-u24r72f21m50t213-20261203_155213`
+
+  ### Images
+
+  The release has six images, each built on the previous one. Their full
+  names are `lumi-multitorch-<image>-u24r72f21m50t213-20261203_155213`.
+
+  | Image | Builds on | Adds |
+  |---|---|---|
+  | rocm | Ubuntu 24.04 LTS | ROCm 7.2.4 |
+  | libfabric | rocm | libfabric 2.1 |
+  | mpich | libfabric | MPICH 5.0.2 with GPU support |
+  | torch | mpich | PyTorch 2.13.0 |
+  | full | torch | A selection of AI and ML libraries, see [Key software](#key-software) |
+  | plus | full | Experimental software, not for production use: candidates for future releases and software with breaking dependencies |
+
+  ### Key software
+
+  The full image includes these key software components:
+    - Ubuntu 24.04 LTS (from https://hub.docker.com/layers/library/ubuntu/noble-20261120.1)
+    - AMD ROCm 7.2.4 (from https://repo.radeon.com/rocm)
+    - Cassini headers 12.0.1 (from https://github.com/HewlettPackard/shs-cassini-headers release tgz for 12.0.1)
+    - CXI headers 1.0.0-SHS12.0.2 (from https://github.com/HewlettPackard/shs-cxi-driver commit 27f7be5)
+    - libcxi 1.0.2-SHS12.0.2 (from https://github.com/HewlettPackard/shs-libcxi commit 30fa2dd)
+    - Libfabric 2.1 (from https://github.com/ofiwg/libfabric commit 78d6e03)
+    - xpmem 0.2 (from https://github.com/hpc/xpmem commit 3bcab55)
+    - AWS-OFI-NCCL 1.23.0 (from https://github.com/aws/aws-ofi-nccl commit ad3a3c2)
+    - MPICH 5.0.2 (from http://www.mpich.org/static/downloads release tgz for 5.0.2)
+    - OSU Micro-Benchmarks 7.5.3 (from https://mvapich.cse.ohio-state.edu/download/mvapich release tgz for 7.5.3)
+    - RCCL Tests (from https://github.com/ROCm/rocm-systems commit 485afdf)
+    - PyTorch 2.13.0 (from https://github.com/pytorch/pytorch tag v2.13.0)
+    - Triton 3.7.1 (PyTorch's ROCm build, pip package triton-rocm, from https://download.pytorch.org/whl/rocm7.2/)
+    - TorchAudio 2.11.0 (PyTorch's ROCm build, from https://download.pytorch.org/whl/rocm7.2/)
+    - TorchCodec 0.17.0 (PyTorch's CPU build, from https://download.pytorch.org/whl/cpu/)
+    - TorchVision 0.28.0 (PyTorch's ROCm build, from https://download.pytorch.org/whl/rocm7.2/)
+    - Apex (from https://github.com/ROCm/apex commit 86db3b2)
+    - Causal Conv1D (from https://github.com/Dao-AILab/causal-conv1d commit cd81f04)
+    - DeepSpeed 0.20.2 (with locally built ops addons)
+    - Flash Attention (from https://github.com/ROCm/flash-attention commit b664ea0)
+    - Megatron LM (experimental) (from https://github.com/ROCm/Megatron-LM commit 9784f40)
+    - vLLM v0.30.0 (from https://github.com/vllm-project/vllm commit ced6857)
+    - xFormers (from https://github.com/facebookresearch/xformers commit 03b91d7)
+
+  And these packages from PyPI:
+    - accelerate
+    - bitsandbytes
+    - datasets
+    - evaluate
+    - h5py
+    - huggingface-hub
+    - jupyter
+    - kernels
+    - lightning
+    - marimo
+    - matplotlib
+    - mlflow
+    - mpi4py
+    - numba
+    - pandas
+    - peft
+    - scipy
+    - sentence-transformers
+    - sentencepiece
+    - tensorboard
+    - trl
+    - ultralytics-opencv-headless
+    - flask-restful
+    - nltk
+    - omegaconf
+    - tensorstore
+    - wandb
+
+  The SBOM of each image (`<image>.json`, see below) has the full list of Ubuntu and
+  Python packages with their versions.
+
+  ### Release identifier
+
+  The release identifier `lumi-multitorch-u24r72f21m50t213-20261203_155213` consists of:
+
+  | Part | Meaning |
+  |---|---|
+  | `lumi` | Target system: LUMI |
+  | `multitorch` | Image type: multipurpose PyTorch images |
+  | `u24r72f21m50t213` | Software digest of the major software versions, made of the next five parts |
+  | `u24` | Ubuntu 24.04 LTS |
+  | `r72` | ROCm 7.2.4 |
+  | `f21` | libfabric 2.1 |
+  | `m50` | MPICH 5.0.2 |
+  | `t213` | PyTorch 2.13.0 |
+  | `20261203_155213` | Build time stamp |
+
+  ### Files in this release
+
+  The GitHub release and the release directory on LUMI have these files,
+  where `<image>` is the full name of an image:
+
+  | File | Content |
+  |---|---|
+  | `lumi-multitorch-u24r72f21m50t213-20261203_155213.md` | This README |
+  | `lumi-multitorch-u24r72f21m50t213-20261203_155213-release.md` | Release notes, with the package changes of the full image since the previous release |
+  | `lumi-multitorch-u24r72f21m50t213-20261203_155213.yaml` | Recipe: the build steps, software versions, Containerfiles and documentation, everything needed to rebuild the release |
+  | `lumi-multitorch-u24r72f21m50t213-20261203_155213.log` | Log of the whole build, with the commit the images were built from |
+  | `lumi-multitorch-u24r72f21m50t213-20261203_155213-tests.md` | Test results of the full image |
+  | `lumi-multitorch-u24r72f21m50t213-20261203_155213-scan.md` | Known critical and high vulnerabilities of the full image (experimental) |
+  | `lumi-multitorch-u24r72f21m50t213-20261203_155213.sha256` | SHA256 checksums of the files |
+  | `<image>.md` | README of the image, also in the next sections of this file |
+  | `<image>.json` | SBOM: all Ubuntu and Python packages of the image, with their versions |
+  | `<image>.cdx.json` | SBOM in CycloneDX format, for vulnerability scanners, of the full image only (experimental) |
+  | `<image>.Containerfile` | Containerfile of the image, also in the recipe |
+  | `<image>.log` | Build log of the image |
+  | `<image>.sif` | SIF image, on LUMI only |
+
+  ### How the images are built
+
+  All software in the images is installed as Ubuntu or Python packages, so
+  that the Ubuntu and Python package managers know about all of it. Packages
+  come from the Ubuntu repositories, from PyPI, from upstream repositories
+  (such as AMD's ROCm repository and the PyTorch project's repository), or
+  are built during the image build and installed as packages.
+
+  The images support only the GPU architecture of LUMI's GPUs,
+  gfx90a (AMD Instinct MI250X). To keep them smaller, some
+  files that only work on other GPUs are left out of the installed packages.
+  The Containerfiles show which files.
+
+steps:
+- name: lumi-multitorch-rocm-u24r72f21m50t213
+  base: ubuntu:noble-20261120.1
+  desc: |
+    **Overview**<br>
+    This is a base image building on Ubuntu 24.04 LTS upstream image
+    with ROCm software from AMD's official Ubuntu repositories installed on top of
+    it. The image also adds a few commonly used extra Ubuntu packages and enables
+    man pages.
+
+    **Details**<br>
+    Ubuntu base image: ubuntu:noble-20261120.1<br>
+    AMD ROCm repository: https://repo.radeon.com/rocm<br>
+    AMD ROCm release: 7.2.4<br>
+    ROCm and its dependency Ubuntu packages:
+      - libdrm-amdgpu-dev
+      - rocm-dev
+      - rocm-libs
+      - rocprofiler-compute
+      - rocprofiler-systems
+
+    Additional Ubuntu packages:
+      - build-essential
+      - ca-certificates
+      - cmake
+      - curl
+      - file
+      - git
+      - gnupg
+      - jq
+      - kmod
+      - less
+      - libdw1t64
+      - libnuma-dev
+      - libtcmalloc-minimal4
+      - lsof
+      - nano
+      - neovim
+      - pkgconf
+      - python3-dev
+      - python3-packaging
+      - python3-pip
+      - python3-venv
+      - screen
+      - tmux
+      - unzip
+      - wget
+      - yq
+      - zstd
+  template: rocm/Ubuntu2404_Rocm7
+  env:
+  - BASE_APT_PACKAGES="build-essential ca-certificates cmake curl gnupg kmod libdw1t64 libnuma-dev pkgconf python3-dev python3-packaging python3-pip python3-venv wget zstd"
+  - AMDGPU_REPO=https://repo.radeon.com/amdgpu
+  - AMDGPU_VERSION=6.4.4
+  - ROCM_REPO=https://repo.radeon.com/rocm
+  - ROCM_VERSION=7.2.4
+  - ROCM_GPU_ARCH=gfx90a
+  - ROCM_APT_PACKAGES="libdrm-amdgpu-dev rocm-dev rocm-libs rocprofiler-compute rocprofiler-systems"
+  - EXTRA_APT_PACKAGES="file git jq less libtcmalloc-minimal4 lsof nano neovim screen tmux unzip yq"
+  - EXTRA_LOCALES="cs_CZ.UTF-8 da_DK.UTF-8 en_DK.UTF-8 en_US.UTF-8 et_EE.UTF-8 fi_FI.UTF-8 nb_NO.UTF-8 nn_NO.UTF-8 pl_PL.UTF-8"
+  export:
+    def:
+  cf_hash: 88143751b09a7189bb54f8472667a623128cbc47
+  cf_lineage: 88143751b09a7189bb54f8472667a623128cbc47
+  cf_text: |
+    ARG BASE_IMAGE=ubuntu
+    ARG BASE_IMAGE_TAG=noble-20261120.1
+
+    FROM $BASE_IMAGE:$BASE_IMAGE_TAG as base
+
+    ENV DEBIAN_FRONTEND=noninteractive
+
+    # The apt steps below keep downloaded packages and package lists in cache
+    # mounts (apt-cache, apt-lists), which persist between builds, so rebuilding
+    # ROCm doesn't download it again. The docker-clean config of the Ubuntu image,
+    # which deletes downloaded packages, is disabled only during those steps, so
+    # that the images built on this one still clean up after apt.
+
+    ARG BASE_APT_PACKAGES="build-essential ca-certificates cmake curl gnupg kmod libdw1t64 libnuma-dev pkgconf python3-dev python3-packaging python3-pip python3-venv wget zstd"
+
+    RUN --mount=type=cache,id=apt-cache,target=/var/cache/apt,sharing=locked \
+        --mount=type=cache,id=apt-lists,target=/var/lib/apt/lists,sharing=locked \
+      #
+      set -e;\
+      #
+      printf '%s\n' 'Dpkg::Use-Pty "0";' > /etc/apt/apt.conf.d/99no-progress; \
+      #
+      # Retry failed downloads, e.g. temporary 503 errors from package mirrors.
+      # Applies to all apt commands in this image and the images built on it.
+      #
+      printf '%s\n' 'Acquire::Retries "5";' > /etc/apt/apt.conf.d/99retries; \
+      #
+      # Enable man pages with unminimize and install the packages needed
+      # before ROCm
+      #
+      # Keep downloaded packages in the apt cache mount during this step
+      mv /etc/apt/apt.conf.d/docker-clean /etc/apt/docker-clean.disabled; \
+      apt-get update; \
+      #
+      # Upgrade the packages of the Ubuntu image to their latest versions, e.g.
+      # for security updates released after the image. unminimize also runs
+      # apt-get upgrade on a minimized image, but only as a side effect.
+      apt-get -y upgrade; \
+      #
+      yes | unminimize; \
+      apt-get -y --no-install-recommends install man locales ${BASE_APT_PACKAGES}; \
+      mv /etc/apt/docker-clean.disabled /etc/apt/apt.conf.d/docker-clean
+
+    FROM base as rocm
+
+    ARG AMDGPU_REPO=https://repo.radeon.com/amdgpu
+    ARG AMDGPU_VERSION=6.4.4
+
+    ARG ROCM_REPO=https://repo.radeon.com/rocm
+    ARG ROCM_VERSION=7.2.4
+    ARG ROCM_GPU_ARCH=gfx90a
+    ARG ROCM_APT_PACKAGES="libdrm-amdgpu-dev rocm-dev rocm-libs rocprofiler-compute rocprofiler-systems"
+
+    RUN --mount=type=cache,id=apt-cache,target=/var/cache/apt,sharing=locked \
+        --mount=type=cache,id=apt-lists,target=/var/lib/apt/lists,sharing=locked \
+      #
+      set -ue;\
+      #
+      # Add ROCm and AMDGPU repositories (repo.radeon.com)
+      #
+      # Prefer the ROCm packages over Ubuntu's own packages of the same names
+      printf "Package: *\nPin: release o=repo.radeon.com\nPin-Priority: 800\n" \
+        > /etc/apt/preferences.d/rocm-pin-prio-800; \
+      #
+      # Download and install GPG key
+      mkdir --parents --mode=0755 /etc/apt/keyrings; \
+      # ROCm release signing key
+      wget -nv ${ROCM_REPO}/rocm.gpg.key -O - \
+        | gpg --dearmor \
+        | tee /etc/apt/keyrings/rocm.gpg > /dev/null; \
+      #
+      printf "deb [arch=amd64 signed-by=/etc/apt/keyrings/rocm.gpg] ${ROCM_REPO}/apt/${ROCM_VERSION}/ noble main\n" \
+        | tee /etc/apt/sources.list.d/rocm.list; \
+      printf "deb [arch=amd64 signed-by=/etc/apt/keyrings/rocm.gpg] ${AMDGPU_REPO}/${AMDGPU_VERSION}/ubuntu noble main\n" \
+        | tee /etc/apt/sources.list.d/amdgpu.list; \
+      #
+      # Install only the kernel files for the target GPU architecture. rocBLAS,
+      # hipBLASLt and MIOpen ship precompiled kernels for all supported GPUs in
+      # separate files per architecture, and the images only run on the target
+      # one.
+      #
+      printf '%s\n' \
+        'path-exclude=/opt/rocm*/lib/rocblas/library/*gfx*' \
+        'path-exclude=/opt/rocm*/lib/hipblaslt/library/*gfx*' \
+        'path-exclude=/opt/rocm*/share/miopen/db/*gfx*' \
+        "path-include=/opt/rocm*/lib/rocblas/library/*${ROCM_GPU_ARCH}*" \
+        "path-include=/opt/rocm*/lib/hipblaslt/library/*${ROCM_GPU_ARCH}*" \
+        "path-include=/opt/rocm*/share/miopen/db/*${ROCM_GPU_ARCH}*" \
+        > /etc/dpkg/dpkg.cfg.d/rocm-${ROCM_GPU_ARCH}-only; \
+      #
+      # Leave out composable_kernel's prebuilt kernel libraries
+      # (libdevice_{conv,gemm,reduction,contraction,other}_operations.a, 4.6 GB
+      # for all GPUs), which composablekernel-dev installs as a dependency of
+      # rocm-libs. They're only for compiling programs against composable_kernel's
+      # device instances. MIOpen has its kernels compiled in, PyTorch is built
+      # without composable_kernel, and xFormers, Flash Attention and vLLM build
+      # their own copies. Its headers and CMake files are kept, but a CMake
+      # project using the composable_kernel::device_*_operations targets fails.
+      #
+      printf '%s\n' \
+        'path-exclude=/opt/rocm*/lib/libdevice_*_operations.a' \
+        > /etc/dpkg/dpkg.cfg.d/rocm-no-ck-instances; \
+      #
+      # Install ROCm packages
+      #
+      # Keep downloaded packages in the apt cache mount during this step
+      mv /etc/apt/apt.conf.d/docker-clean /etc/apt/docker-clean.disabled; \
+      apt-get update; \
+      apt-get install -y --no-install-recommends ${ROCM_APT_PACKAGES}; \
+      mv /etc/apt/docker-clean.disabled /etc/apt/apt.conf.d/docker-clean; \
+      #
+      # Add ROCm to the library path
+      echo /opt/rocm/lib > /etc/ld.so.conf.d/rocm-30.conf && \
+      ldconfig
+
+    ARG EXTRA_LOCALES="cs_CZ.UTF-8 da_DK.UTF-8 en_DK.UTF-8 en_US.UTF-8 et_EE.UTF-8 fi_FI.UTF-8 nb_NO.UTF-8 nn_NO.UTF-8 pl_PL.UTF-8"
+    ARG EXTRA_APT_PACKAGES="file git jq less libtcmalloc-minimal4 lsof nano neovim screen tmux unzip yq"
+
+    RUN --mount=type=cache,id=apt-cache,target=/var/cache/apt,sharing=locked \
+        --mount=type=cache,id=apt-lists,target=/var/lib/apt/lists,sharing=locked \
+      #
+      set -e;\
+      #
+      # Install extra packages and additional locales after ROCm, so that
+      # changing them doesn't reinstall ROCm
+      #
+      # Keep downloaded packages in the apt cache mount during this step
+      mv /etc/apt/apt.conf.d/docker-clean /etc/apt/docker-clean.disabled; \
+      apt-get update; \
+      apt-get install -y --no-install-recommends ${EXTRA_APT_PACKAGES}; \
+      locale-gen ${EXTRA_LOCALES}; \
+      mv /etc/apt/docker-clean.disabled /etc/apt/apt.conf.d/docker-clean
+
+    RUN git config --global advice.detachedHead false
+
+    RUN set -e;\
+      #
+      # Add SBOM
+      #
+      apt_json="$(dpkg-query -W -f='${Package}\t${Version}\n' | jq -R -s 'split("\n")[:-1] | map(split("\t") | {name: .[0], version: .[1]})')"; \
+      jq -n \
+        --argjson apt "$apt_json" \
+        '{apt: $apt}' > /.sbom.json;
+
+    ENV ROCM_PATH=/opt/rocm
+    # Some tools look for ROCm in ROCM_HOME instead, e.g. vLLM's collect_env
+    ENV ROCM_HOME=/opt/rocm
+
+    ENV PYTHONDONTWRITEBYTECODE=1
+    # Write Python output immediately, so that it appears in Slurm output files
+    # right away and isn't lost when a job is killed
+    ENV PYTHONUNBUFFERED=1
+
+    ENV PIP_NO_CACHE_DIR=1
+    ENV GIT_TERMINAL_PROMPT=0
+
+    # Newer RCCL 2.30.4's kernel needs about 231 MB of scratch per GCD, which exceeds the runtime's default 140 MiB
+    # ENV HSA_NO_SCRATCH_RECLAIM=1 or
+    # 256 MiB:
+    # ENV HSA_SCRATCH_SINGLE_LIMIT=268435456
+
+- name: lumi-multitorch-libfabric-u24r72f21m50t213
+  base: lumi-multitorch-rocm-u24r72f21m50t213
+  desc: |
+    **Overview**<br>
+    This image builds on top of its base image by adding locally built Ubuntu
+    packages to enable xpmem as well as libfabric functionality for HPE's Slingshot
+    interconnect. It serves as a starting point for adding MPI capability to images
+    built on top of it and can be a useful foundation for creating images with
+    custom MPI stacks.
+
+    **Details**<br>
+    Base image: lumi-multitorch-rocm-u24r72f21m50t213-20261203_155213<br>
+    Components:
+      - Cassini headers 12.0.1 (from https://github.com/HewlettPackard/shs-cassini-headers release tgz for 12.0.1)
+      - CXI headers 1.0.0-SHS12.0.2 (from https://github.com/HewlettPackard/shs-cxi-driver commit 27f7be5)
+      - libcxi 1.0.2-SHS12.0.2 (from https://github.com/HewlettPackard/shs-libcxi commit 30fa2dd)
+      - Libfabric 2.1 (from https://github.com/ofiwg/libfabric commit 78d6e03)
+      - xpmem 0.2 (from https://github.com/hpc/xpmem commit 3bcab55)
+  template: libfabric/Ubuntu_Rocm_Slingshot
+  env:
+  - LIBFABRIC_EXTRA_APT_PACKAGES="strace"
+  - CASSINI_HEADERS_SOURCE=https://github.com/HewlettPackard/shs-cassini-headers
+  - CASSINI_HEADERS_VERSION=12.0.1
+  - CXI_HEADERS_REPO=https://github.com/HewlettPackard/shs-cxi-driver
+  - CXI_HEADERS_COMMIT=27f7be5
+  - CXI_HEADERS_VERSION=1.0.0-SHS12.0.2
+  - KDREG2_HEADERS_REPO=https://github.com/HewlettPackard/shs-kdreg2
+  - KDREG2_HEADERS_COMMIT=746483b
+  - KDREG2_HEADERS_VERSION=0.4-SHS12.0.2
+  - LIBCXI_REPO=https://github.com/HewlettPackard/shs-libcxi
+  - LIBCXI_COMMIT=30fa2dd
+  - LIBCXI_VERSION=1.0.2-SHS12.0.2
+  - LIBFABRIC_REPO=https://github.com/ofiwg/libfabric
+  - LIBFABRIC_COMMIT=78d6e03
+  - LIBFABRIC_VERSION=2.1
+  - XPMEM_REPO=https://github.com/hpc/xpmem
+  - XPMEM_COMMIT=3bcab55
+  - XPMEM_VERSION=0.2
+  export:
+    def:
+  cf_hash: 54c4545ac3a8a79156e70f8052b9267f727f2d3e
+  cf_lineage: 88143751b09a7189bb54f8472667a623128cbc47,54c4545ac3a8a79156e70f8052b9267f727f2d3e
+  cf_text: |
+    ARG BASE_IMAGE=lumi-multitorch-rocm-u24r72f21m50t213
+    ARG BASE_IMAGE_TAG
+
+    FROM $BASE_IMAGE:$BASE_IMAGE_TAG as base
+
+    ARG LIBFABRIC_EXTRA_APT_PACKAGES="strace"
+
+    RUN set -ue; \
+        #
+        # Install the build tools and libraries for libcxi and libfabric, which
+        # also bring their runtime libraries, and the user tools from the recipe
+        #
+        apt-get update && apt-get install -y \
+            autoconf \
+            libconfig-dev \
+            libcurl4-openssl-dev \
+            libfuse-dev \
+            libjson-c-dev \
+            libnl-3-dev \
+            libsensors-dev \
+            libtool \
+            libuv1-dev \
+            libyaml-dev \
+            pkg-config \
+            ${LIBFABRIC_EXTRA_APT_PACKAGES}
+
+    FROM base AS builder
+
+    RUN set -ue; \
+        #
+        # Build requisites
+        #
+        apt-get update && apt-get install -y \
+            libdw-dev \
+            ruby \
+            ruby-dev; \
+        gem install --no-document fpm; \
+        mkdir /debs;
+
+    ARG XPMEM_REPO=https://github.com/hpc/xpmem
+    ARG XPMEM_COMMIT=3bcab55
+    ARG XPMEM_VERSION=0.2
+
+    RUN set -ue; \
+        #
+        # XPMEM
+        #
+        TMPROOT=$(mktemp -d); \
+        #
+        install -d "$TMPROOT/src" "$TMPROOT/usr"; \
+        #
+        git clone ${XPMEM_REPO} "$TMPROOT/src/xpmem"; \
+        cd "$TMPROOT/src/xpmem"; \
+        git checkout "${XPMEM_COMMIT}"; \
+        ./autogen.sh; \
+        # Only the library and header are needed. The kernel module comes from
+        # the host, and a container can't load one built for another kernel.
+        ./configure \
+            --prefix=/usr \
+            --libdir /usr/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH) \
+            --disable-kernel-module; \
+        make -j "$(nproc)" DESTDIR="$TMPROOT" install; \
+        #
+        cd /debs; \
+        fpm -s dir -t deb -n xpmem -v "${XPMEM_VERSION}-${XPMEM_COMMIT}" --description "LUMI-AIF-$(date -u +'%Y%m%d%H%M%S')" --prefix / -C "$TMPROOT" usr/include usr/lib; \
+        dpkg -i "xpmem_${XPMEM_VERSION}-${XPMEM_COMMIT}_amd64.deb";
+
+    ARG CASSINI_HEADERS_SOURCE=https://github.com/HewlettPackard/shs-cassini-headers
+    ARG CASSINI_HEADERS_VERSION=12.0.1
+
+    RUN set -ue; \
+        #
+        # Cassini headers
+        #
+        TMPROOT=$(mktemp -d); \
+        CASSINI_HEADERS_TGZ="shs-${CASSINI_HEADERS_VERSION}.tar.gz"; \
+        CASSINI_HEADERS_URL="${CASSINI_HEADERS_SOURCE}/archive/refs/tags/release/${CASSINI_HEADERS_TGZ}"; \
+        install -d "$TMPROOT/usr/share/cassini-headers" "$TMPROOT/usr/include" "$TMPROOT/src"; \
+        curl -sSL -o "${TMPROOT}/src/${CASSINI_HEADERS_TGZ}" "${CASSINI_HEADERS_URL}"; \
+        tar --transform='s|shs-cassini-headers-release-shs-[^/]*||' -C "${TMPROOT}/src" -xzf "${TMPROOT}/src/${CASSINI_HEADERS_TGZ}"; \
+        cp "${TMPROOT}/src/share/cassini-headers/csr_defs.json" "$TMPROOT/usr/share/cassini-headers/"; \
+        cp -r "${TMPROOT}"/src/include/* "$TMPROOT/usr/include/"; \
+        cd /debs; \
+        fpm -s dir -t deb -n shs-cassini-headers -v "${CASSINI_HEADERS_VERSION}" --description "LUMI-AIF-$(date -u +'%Y%m%d%H%M%S')" --prefix / -C "$TMPROOT" usr/include usr/share/cassini-headers; \
+        rm -rf "$TMPROOT"; \
+        dpkg -i "shs-cassini-headers_${CASSINI_HEADERS_VERSION}_amd64.deb";
+
+    ARG CXI_HEADERS_REPO=https://github.com/HewlettPackard/shs-cxi-driver
+    ARG CXI_HEADERS_COMMIT=27f7be5
+    ARG CXI_HEADERS_VERSION=1.0.0-SHS12.0.2
+
+    RUN set -ue; \
+        #
+        # CXI headers
+        #
+        TMPROOT=$(mktemp -d); \
+        install -d "$TMPROOT/src" "$TMPROOT/usr/include"; \
+        git clone "${CXI_HEADERS_REPO}" "$TMPROOT/src/shs-cxi-driver"; \
+        cd "$TMPROOT/src/shs-cxi-driver"; \
+        git checkout "${CXI_HEADERS_COMMIT}"; \
+        cp -r include/* "$TMPROOT/usr/include/"; \
+        cd /debs; \
+        fpm -s dir -t deb -n shs-cxi-driver-dev -v ${CXI_HEADERS_VERSION}-${CXI_HEADERS_COMMIT} --description "LUMI-AIF-$(date -u +'%Y%m%d%H%M%S')" --prefix / -C "$TMPROOT" usr/include; \
+        rm -rf "$TMPROOT"; \
+        dpkg -i shs-cxi-driver-dev_${CXI_HEADERS_VERSION}-${CXI_HEADERS_COMMIT}_amd64.deb;
+
+    ARG LIBCXI_REPO=https://github.com/HewlettPackard/shs-libcxi
+    ARG LIBCXI_COMMIT=30fa2dd
+    ARG LIBCXI_VERSION=1.0.2-SHS12.0.2
+
+    RUN set -ue; \
+        #
+        # Libcxi
+        #
+        TMPROOT=$(mktemp -d); \
+        install -d "$TMPROOT/src" "$TMPROOT/usr"; \
+        git clone ${LIBCXI_REPO} "$TMPROOT/src/shs-libcxi"; \
+        cd "$TMPROOT/src/shs-libcxi"; \
+        git checkout "${LIBCXI_COMMIT}"; \
+        ./autogen.sh; \
+        ./configure --with-udevrulesdir=/usr/lib/udev/rules.d --prefix=/usr --libdir /usr/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH) --with-rocm=/opt/rocm ; \
+        make -j "$(nproc)" DESTDIR="$TMPROOT" install; \
+        cd /debs; \
+        fpm -s dir -t deb -n libcxi -v ${LIBCXI_VERSION}-${LIBCXI_COMMIT} --description "LUMI-AIF-$(date -u +'%Y%m%d%H%M%S')" --prefix / -C "$TMPROOT" usr; \
+        rm -rf "$TMPROOT"; \
+        dpkg -i libcxi_${LIBCXI_VERSION}-${LIBCXI_COMMIT}_amd64.deb;
+
+    ARG KDREG2_HEADERS_REPO=https://github.com/HewlettPackard/shs-kdreg2
+    ARG KDREG2_HEADERS_COMMIT=746483b
+    ARG KDREG2_HEADERS_VERSION=0.4-SHS12.0.2
+
+    RUN set -ue; \
+        #
+        # kdreg2 headers
+        #
+        TMPROOT=$(mktemp -d); \
+        install -d "$TMPROOT/src" "$TMPROOT/usr"; \
+        git clone ${KDREG2_HEADERS_REPO} "$TMPROOT/src/shs-kdreg2"; \
+        cd "$TMPROOT/src/shs-kdreg2"; \
+        git checkout "${KDREG2_HEADERS_COMMIT}"; \
+        install -Dm644 include/kdreg2.h "$TMPROOT/usr/include/linux/kdreg2.h"; \
+        cd /debs; \
+        fpm -s dir -t deb -n shs-kdreg2-dev -v ${KDREG2_HEADERS_VERSION}-${KDREG2_HEADERS_COMMIT} --description "LUMI-AIF-$(date -u +'%Y%m%d%H%M%S')" --prefix / -C "$TMPROOT" usr; \
+        rm -rf "$TMPROOT"; \
+        dpkg -i "shs-kdreg2-dev_${KDREG2_HEADERS_VERSION}-${KDREG2_HEADERS_COMMIT}_amd64.deb";
+
+    ARG LIBFABRIC_REPO=https://github.com/ofiwg/libfabric
+    ARG LIBFABRIC_COMMIT=78d6e03
+    ARG LIBFABRIC_VERSION=2.1
+
+    RUN set -ue; \
+        #
+        # Libfabric
+        #
+        TMPROOT=$(mktemp -d); \
+        install -d "$TMPROOT/src" "$TMPROOT/usr"; \
+        git clone ${LIBFABRIC_REPO} "$TMPROOT/src/libfabric"; \
+        cd "$TMPROOT/src/libfabric"; \
+        git checkout "${LIBFABRIC_COMMIT}"; \
+        ./autogen.sh; \
+        ./configure LDFLAGS=-Wl,--build-id --prefix=/usr \
+            --enable-only \
+            --enable-rxm  \
+            --enable-rxd \
+            --enable-shm \
+            --enable-kdreg2 \
+            --enable-hook_hmem \
+            --enable-dmabuf_peer_mem \
+            --enable-cxi=/usr \
+            --enable-lnx \
+            --enable-xpmem=/usr \
+            --with-rocr=/opt/rocm \
+            --libdir /usr/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH); \
+        make -j "$(nproc)" DESTDIR="$TMPROOT" install; \
+        cd /debs; \
+        fpm -s dir -t deb -n libfabric -v ${LIBFABRIC_VERSION}-${LIBFABRIC_COMMIT} --description "LUMI-AIF-$(date -u +'%Y%m%d%H%M%S')" --prefix / -C "$TMPROOT" usr; \
+        rm -rf "$TMPROOT"; \
+        dpkg -i libfabric_${LIBFABRIC_VERSION}-${LIBFABRIC_COMMIT}_amd64.deb
+
+    FROM base as libfabric
+
+    RUN --mount=from=builder,source=/debs,target=/debs,ro \
+        #
+        set -ue; \
+        #
+        dpkg -i /debs/*.deb; \
+        ln -s /usr/lib/x86_64-linux-gnu/libcurl.so.4.8.0 /usr/lib64/libcurl.so.4; \
+        ldconfig; \
+        #
+        # Add SBOM
+        #
+        apt_json="$(dpkg-query -W -f='${Package}\t${Version}\n' | jq -R -s 'split("\n")[:-1] | map(split("\t") | {name: .[0], version: .[1]})')"; \
+        jq -n --argjson apt "$apt_json"  '{apt: $apt}' > /.sbom.json;
+
+    RUN printf '#!/usr/bin/env bash\n\
+    if [ "${SLURM_NNODES}" = 1 ] && [ -z "${SLURM_GPUS_ON_NODE}" ]; then\n\
+        export FI_HMEM_DISABLE_P2P=1\n\
+    fi\n\
+    exec "$@"\n' > /opt/oci-entrypoint.sh && chmod +x /opt/oci-entrypoint.sh
+
+    ENTRYPOINT ["/opt/oci-entrypoint.sh"]
+
+    # Make default runscript compatible with OCI entrypoint.
+    # This only needs to be set once in the container lineage, i.e.,
+    # in the first Containerfile that includes an entrypoint.
+    ENV SINGULARITY_NO_EVAL=1
+
+- name: lumi-multitorch-mpich-u24r72f21m50t213
+  base: lumi-multitorch-libfabric-u24r72f21m50t213
+  desc: |
+    **Overview**<br>
+    This image builds on top of its base image by adding an MPI library with GPU
+    support, based on an MPICH build. It also includes the AWS-OFI-NCCL plugin to
+    enable RCCL communication over the interconnect network using libfabric. The
+    rccl-tests and OSU micro-benchmarks suite are included for performance and
+    functionality validation.
+
+    **Details**<br>
+    Base image: lumi-multitorch-libfabric-u24r72f21m50t213-20261203_155213<br>
+    MPI implementation: MPICH 5.0.2<br>
+    Components:
+      - AWS-OFI-NCCL 1.23.0 (from https://github.com/aws/aws-ofi-nccl commit ad3a3c2)
+      - MPICH 5.0.2 (from http://www.mpich.org/static/downloads release tgz for 5.0.2)
+      - OSU Micro-Benchmarks 7.5.3 (from https://mvapich.cse.ohio-state.edu/download/mvapich release tgz for 7.5.3)
+      - RCCL Tests (from https://github.com/ROCm/rocm-systems commit 485afdf)
+  template: mpich/Ubuntu_Rocm_Slingshot
+  env:
+  - AWS_OFI_NCCL_REPO=https://github.com/aws/aws-ofi-nccl
+  - AWS_OFI_NCCL_COMMIT=ad3a3c2
+  - AWS_OFI_NCCL_VERSION=1.23.0
+  - HWLOC_REPO=https://github.com/open-mpi/hwloc
+  - HWLOC_VERSION=2.15.0
+  - HWLOC_BUILD_APT_PACKAGES="libpciaccess-dev libxml2-dev"
+  - HWLOC_APT_PACKAGES="libpciaccess0 libxml2"
+  - MPICH_SOURCE=http://www.mpich.org/static/downloads
+  - MPICH_VERSION=5.0.2
+  - MPICH_GPU_ARCH=gfx90a
+  - OSU_SOURCE=https://mvapich.cse.ohio-state.edu/download/mvapich
+  - OSU_VERSION=7.5.3
+  - RCCL_TESTS_REPO=https://github.com/ROCm/rocm-systems
+  - RCCL_TESTS_COMMIT=485afdf
+  - RCCL_TESTS_GPU_ARCH=gfx90a
+  export:
+    def:
+  cf_hash: 047026d376632cae057f86a720deb6edd5b19c54
+  cf_lineage: 88143751b09a7189bb54f8472667a623128cbc47,54c4545ac3a8a79156e70f8052b9267f727f2d3e,047026d376632cae057f86a720deb6edd5b19c54
+  cf_text: |
+    ARG BASE_IMAGE=lumi-multitorch-libfabric-u24r72f21m50t213
+    ARG BASE_IMAGE_TAG
+
+    FROM $BASE_IMAGE:$BASE_IMAGE_TAG AS builder
+
+    #
+    # Install FPM package builder using GEM and the Ubuntu packages needed for
+    # building hwloc (only for the builder image)
+    #
+    ARG HWLOC_BUILD_APT_PACKAGES="libpciaccess-dev libxml2-dev"
+
+    RUN set -ue; \
+        apt-get update && \
+        apt-get install -y --no-install-recommends \
+            ${HWLOC_BUILD_APT_PACKAGES} \
+            ruby \
+            ruby-dev && \
+        gem install --no-document fpm && \
+        mkdir /debs;
+
+    #
+    # Build and install hwloc (with rocm/amdgpu support) into the builder container
+    #
+    ARG HWLOC_REPO=https://github.com/open-mpi/hwloc
+    ARG HWLOC_VERSION=2.15.0
+
+    RUN set -ue; \
+        #
+        TMPROOT=$(mktemp -d); \
+        git clone "${HWLOC_REPO}" "$TMPROOT/hwloc"; \
+        cd  "$TMPROOT/hwloc"; \
+        git checkout "hwloc-${HWLOC_VERSION}"; \
+        #
+        ./autogen.sh; \
+        # https://hwloc.readthedocs.io/en/v2.x/doxygen/html/faq.html
+        ./configure \
+            --with-rocm=/opt/rocm \
+            --enable-rsmi \
+            --prefix=/usr \
+            --libdir /usr/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH) \
+            --disable-opencl \
+            --disable-gl \
+            --enable-plugins=pci; \
+        make -j $(nproc) DESTDIR="$TMPROOT" install; \
+        #
+        cd /debs; \
+        fpm -s dir -t deb -n libhwloc15 -v "${HWLOC_VERSION}" \
+            --description "LUMI-AIF-$(date -u +'%Y%m%d%H%M%S')" \
+            --prefix / -C "$TMPROOT" \
+            -x "usr/include/*" -x "usr/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH)/pkgconfig/hwloc.pc" \
+            -x "usr/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH)/*.la" \
+            -x "usr/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH)/hwloc/*" \
+            usr; \
+        fpm -s dir -t deb -n libhwloc-dev -v "${HWLOC_VERSION}" \
+            --description "LUMI-AIF-$(date -u +'%Y%m%d%H%M%S')" \
+            --prefix / -C "$TMPROOT" \
+            usr/include usr/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH)/pkgconfig/hwloc.pc \
+            usr/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH)/libhwloc.la; \
+        fpm -s dir -t deb -n libhwloc-plugins -v "${HWLOC_VERSION}" \
+            --description "LUMI-AIF-$(date -u +'%Y%m%d%H%M%S')" \
+            --prefix / -C "$TMPROOT" \
+            usr/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH)/hwloc; \
+        #
+        rm -rf "$TMPROOT"; \
+        dpkg -i libhwloc*amd64.deb;
+
+    #
+    # Build and install MPICH package into the builder container
+    #
+    ARG MPICH_SOURCE=http://www.mpich.org/static/downloads
+    ARG MPICH_VERSION=5.0.2
+    ARG MPICH_GPU_ARCH=gfx90a
+
+    RUN set -ue; \
+        TMPROOT=$(mktemp -d); \
+        MPICH_TGZ="mpich-${MPICH_VERSION}.tar.gz"; \
+        MPICH_URL="${MPICH_SOURCE}/${MPICH_VERSION}/${MPICH_TGZ}"; \
+        install -d "$TMPROOT/usr" "$TMPROOT/src"; \
+        curl -sSL -o "${TMPROOT}/src/${MPICH_TGZ}" "${MPICH_URL}"; \
+        tar -C "${TMPROOT}/src" -xf "${TMPROOT}/src/${MPICH_TGZ}" --no-same-owner; \
+        cd "${TMPROOT}/src/mpich-${MPICH_VERSION}"; \
+        ./configure \
+            --disable-fortran \
+            --enable-fast=O3 \
+            --enable-threads=multiple \
+            --prefix=/usr \
+            --libdir /usr/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH) \
+            --with-device=ch4:ofi \
+            --with-hip=/opt/rocm \
+            --with-libfabric \
+            --with-xpmem=/usr \
+            --without-cuda \
+            --without-ucx \
+            --with-hip-sm=${MPICH_GPU_ARCH}; \
+        make -j $(nproc) DESTDIR="$TMPROOT" install; \
+        #
+        cd /debs; \
+        fpm -s dir -t deb -n mpich -v "${MPICH_VERSION}" \
+            --description "LUMI-AIF-$(date -u +'%Y%m%d%H%M%S')" \
+            --prefix / -C "$TMPROOT" \
+            usr/bin usr/etc usr/include usr/lib usr/share; \
+        rm -rf "$TMPROOT"; \
+        dpkg -i "mpich_${MPICH_VERSION}_amd64.deb";
+
+    #
+    # Build and install OSU Benchmarks package into the builder container
+    #
+    ARG OSU_SOURCE=https://mvapich.cse.ohio-state.edu/download/mvapich
+    ARG OSU_VERSION=7.5.3
+
+    RUN set -ue; \
+        TMPROOT=$(mktemp -d); \
+        OSU_TGZ="osu-micro-benchmarks-${OSU_VERSION}.tar.gz"; \
+        OSU_URL="${OSU_SOURCE}/${OSU_TGZ}"; \
+        install -d "$TMPROOT/libexec" "$TMPROOT/src"; \
+        curl -sSL -o "${TMPROOT}/src/${OSU_TGZ}" "${OSU_URL}"; \
+        tar -C "${TMPROOT}/src" -xf "${TMPROOT}/src/${OSU_TGZ}" --no-same-owner; \
+        cd "${TMPROOT}/src/osu-micro-benchmarks-${OSU_VERSION}"; \
+        ./configure \
+            --prefix=/usr \
+            CC=mpicc \
+            CXX=mpicxx \
+            --enable-rocm \
+            --with-rocm=/opt/rocm \
+            --enable-rcclomb \
+            --with-rccl=/opt/rocm; \
+        make -j $(nproc) DESTDIR="$TMPROOT" install; \
+        #
+        cd /debs; \
+        fpm -s dir -t deb -n osu-micro-benchmarks -v "${OSU_VERSION}" \
+            --description "LUMI-AIF-$(date -u +'%Y%m%d%H%M%S')" \
+            --prefix / -C "$TMPROOT" \
+            usr/libexec; \
+        rm -rf "$TMPROOT"; \
+        dpkg -i "osu-micro-benchmarks_${OSU_VERSION}_amd64.deb"
+
+    #
+    # Build and install AWS-OFI-NCCL package into the builder container
+    #
+    ARG AWS_OFI_NCCL_COMMIT=ad3a3c2
+    ARG AWS_OFI_NCCL_REPO=https://github.com/aws/aws-ofi-nccl
+    ARG AWS_OFI_NCCL_VERSION=1.23.0
+
+    RUN set -ue; \
+        TMPROOT=$(mktemp -d); \
+        git clone "${AWS_OFI_NCCL_REPO}" "$TMPROOT/aws-ofi-nccl"; \
+        cd  "$TMPROOT/aws-ofi-nccl"; \
+        git checkout "${AWS_OFI_NCCL_COMMIT}"; \
+        ./autogen.sh; \
+        ./configure \
+            --with-rocm=/opt/rocm \
+            --disable-tests \
+            --disable-platform-aws \
+            --without-gdrcopy \
+            --prefix=/usr \
+            --libdir /usr/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH); \
+        make -j $(nproc) DESTDIR="$TMPROOT" install; \
+        #
+        cd /debs; \
+        fpm -s dir -t deb -n aws-ofi-nccl -v "${AWS_OFI_NCCL_VERSION}" \
+            --description "LUMI-AIF-$(date -u +'%Y%m%d%H%M%S')" \
+            --prefix / -C "$TMPROOT" \
+            usr/lib; \
+        rm -rf "$TMPROOT"; \
+        dpkg -i "aws-ofi-nccl_${AWS_OFI_NCCL_VERSION}_amd64.deb";
+
+    #
+    # Build and install rccl-tests package into the builder container
+    #
+    ARG RCCL_TESTS_COMMIT=485afdf
+    ARG RCCL_TESTS_GPU_ARCH=gfx90a
+    ARG RCCL_TESTS_REPO=https://github.com/ROCm/rocm-systems
+
+    RUN set -ue; \
+        TMPROOT=$(mktemp -d); \
+        git clone --no-checkout --filter=blob:none "${RCCL_TESTS_REPO}" "$TMPROOT/rocm-systems"; \
+        cd  "$TMPROOT/rocm-systems"; \
+        git sparse-checkout init --cone; \
+        git sparse-checkout set projects/rccl-tests; \
+        git checkout "${RCCL_TESTS_COMMIT}"; \
+        cd projects/rccl-tests; \
+        make -j $(nproc) MPI=1 GPU_TARGETS="${RCCL_TESTS_GPU_ARCH}"; \
+        install -d "${TMPROOT}/libexec/rccl-tests"; \
+        cp build/*_perf "${TMPROOT}/libexec/rccl-tests"; \
+        #
+        cd /debs; \
+        # Version the package as <RCCL version>-<ROCm version>-<commit>. Both come
+        # from headers, whose location is the same in all ROCm 7 versions, unlike
+        # the package names (rccl-dev in ROCm 7.2, amdrocm-rccl-dev7.14 in 7.14).
+        RCCL_VERSION="$(awk '/^#define NCCL_(MAJOR|MINOR|PATCH) /{v=v (v?".":"") $3} END{print v}' /opt/rocm/include/rccl/rccl.h)"; \
+        ROCM_VERSION="$(awk '/^#define ROCM_VERSION_(MAJOR|MINOR|PATCH) /{v=v (v?".":"") $3} END{print v}' /opt/rocm/include/rocm-core/rocm_version.h)"; \
+        test -n "$RCCL_VERSION"; \
+        test -n "$ROCM_VERSION"; \
+        export RCCL_TESTS_VERSION="${RCCL_VERSION}-${ROCM_VERSION}-${RCCL_TESTS_COMMIT}"; \
+        fpm -s dir -t deb -n rccl-tests -v "${RCCL_TESTS_VERSION}" \
+            --description "LUMI-AIF-$(date -u +'%Y%m%d%H%M%S')" \
+            --prefix /usr -C "$TMPROOT" \
+            libexec; \
+        rm -rf "$TMPROOT"; \
+        dpkg -i "rccl-tests_${RCCL_TESTS_VERSION}_amd64.deb"
+
+    #
+    # Copy the Debian packages created in the previous steps from the builder image to
+    # the final image and install them.
+    #
+    ARG BASE_IMAGE=lumi-multitorch-libfabric-u24r72f21m50t213
+    ARG BASE_IMAGE_TAG
+
+    FROM $BASE_IMAGE:$BASE_IMAGE_TAG
+
+    ARG HWLOC_APT_PACKAGES="libpciaccess0 libxml2"
+
+    RUN --mount=from=builder,source=/debs,target=/debs,ro \
+        set -ue; \
+        #
+        # Runtime libraries of hwloc and its PCI plugin
+        #
+        apt-get update; \
+        apt-get install -y --no-install-recommends \
+            ${HWLOC_APT_PACKAGES}; \
+        rm -rf /var/lib/apt/lists/*; \
+        #
+        # Install all built Ubuntu packages
+        #
+        dpkg -i /debs/*.deb; \
+        #
+        # Add SBOM
+        #
+        apt_json="$(dpkg-query -W -f='${Package}\t${Version}\n' | jq -R -s 'split("\n")[:-1] | map(split("\t") | {name: .[0], version: .[1]})')"; \
+        jq -n \
+          --argjson apt "$apt_json" '{apt: $apt}' \
+          > /.sbom.json;
+
+    ENV MPIR_CVAR_CH4_OFI_ENABLE_HMEM=1
+    ENV MPIR_CVAR_CH4_OFI_ENABLE_MR_HMEM=1
+    ENV MPIR_CVAR_ENABLE_GPU=1
+
+    # Note: RCCL contains a known bug where it may search for libnccl-net.so instead of librccl-net.so when loading the network plugin.
+    # To work around this, explicitly point RCCL at the correct plugin
+    ENV NCCL_NET_PLUGIN="/usr/lib/x86_64-linux-gnu/librccl-net.so"
+    # ENV RCCL_USE_AMD_SMI_LIB=1
+
+    # Set recommended flags for RCCL
+    # More info at
+    #  - https://support.hpe.com/hpesc/public/docDisplay?docId=dp00005991en_us&page=user/memory_cache_monitor_settings.html&docLocale=en_US
+    #  - https://github.com/HewlettPackard/shs-ccl-docs/blob/main/rccl/rccl_tuning_guide.md#essential-libfabric-environment-settings
+    #
+    ENV FI_MR_CACHE_MONITOR=kdreg2
+    ENV FI_MR_CUDA_CACHE_MONITOR_ENABLED=0
+    ENV FI_MR_ZE_CACHE_MONITOR_ENABLED=0
+    # Avoid data corruption/mismatch issue that exists in versions before ROCm 7.13
+    ENV RCCL_MSCCL_ENABLE=0
+
+    RUN printf '#!/usr/bin/env bash\n\
+    if [ "${SLURM_NNODES}" = 1 ] && [ -z "${SLURM_GPUS_ON_NODE}" ]; then\n\
+        export FI_HMEM_DISABLE_P2P=1\n\
+    fi\n\
+    exec "$@"\n' > /opt/oci-entrypoint.sh && chmod +x /opt/oci-entrypoint.sh
+
+    ENTRYPOINT ["/opt/oci-entrypoint.sh"]
+
+- name: lumi-multitorch-torch-u24r72f21m50t213
+  base: lumi-multitorch-mpich-u24r72f21m50t213
+  desc: |
+    **Overview**<br>
+    This image builds on top of its base image by adding PyTorch for AMD GPUs and
+    ROCm, along with few related packages from PyTorch's upstream repositories.
+
+    **Details**<br>
+    Base image: lumi-multitorch-mpich-u24r72f21m50t213-20261203_155213<br>
+    PyTorch version: 2.13.0+rocm7.2<br>
+    PyTorch packages and sources:
+      - PyTorch 2.13.0 (from https://github.com/pytorch/pytorch tag v2.13.0)
+      - Triton 3.7.1 (PyTorch's ROCm build, pip package triton-rocm, from https://download.pytorch.org/whl/rocm7.2/)
+      - TorchAudio 2.11.0 (PyTorch's ROCm build, from https://download.pytorch.org/whl/rocm7.2/)
+      - TorchCodec 0.17.0 (PyTorch's CPU build, from https://download.pytorch.org/whl/cpu/)
+      - TorchVision 0.28.0 (PyTorch's ROCm build, from https://download.pytorch.org/whl/rocm7.2/)
+  template: torch/Venv_Torch_From_Src
+  env:
+  - TORCH_ROCM_VERSION=rocm7.2
+  - TORCH_REPO=https://github.com/pytorch/pytorch
+  - TORCH_VERSION=2.13.0
+  - TORCH_GPU_ARCH=gfx90a
+  - TORCH_APT_PACKAGES="ccache libjpeg-dev liblzma-dev libopenblas-dev libpng-dev numactl"
+  - TRITON_PACKAGE=triton-rocm
+  - TRITON_VERSION=3.7.1
+  - TRITON_PIP_URL=https://download.pytorch.org/whl/rocm7.2/
+  - TORCHAUDIO_VERSION=2.11.0
+  - TORCHAUDIO_PIP_URL=https://download.pytorch.org/whl/rocm7.2/
+  - TORCHCODEC_VERSION=0.17.0
+  - TORCHCODEC_PIP_URL=https://download.pytorch.org/whl/cpu/
+  - TORCHVISION_VERSION=0.28.0
+  - TORCHVISION_PIP_URL=https://download.pytorch.org/whl/rocm7.2/
+  export:
+    def:
+  cf_hash: 05d860a350b57054c89d77e203d1e18288865af9
+  cf_lineage: 88143751b09a7189bb54f8472667a623128cbc47,54c4545ac3a8a79156e70f8052b9267f727f2d3e,047026d376632cae057f86a720deb6edd5b19c54,05d860a350b57054c89d77e203d1e18288865af9
+  cf_text: |
+    ARG BASE_IMAGE=lumi-multitorch-mpich-u24r72f21m50t213
+    ARG BASE_IMAGE_TAG
+
+    ARG SRC_DIR="/opt/pytorch/src"
+    ARG WHEEL_DIR="/opt/pytorch/wheels"
+
+    # Use recent git version and authentication with GitHub if needed (2026-09-16)
+    # https://github.com/orgs/community/discussions/206581#discussioncomment-18269083
+    #
+    FROM docker.io/alpine/git:2.54.0 AS src
+
+    ARG SRC_DIR
+
+    ARG TORCH_REPO=https://github.com/pytorch/pytorch
+    ARG TORCH_VERSION=2.13.0
+    # ARG TORCH_PATCHES
+
+    RUN git config --global advice.detachedHead false
+
+    RUN --mount=type=secret,id=github-netrc,target=/root/.netrc,mode=0600 \
+        set -ue; \
+        # Get PyTorch
+        mkdir -p ${SRC_DIR}; \
+        #
+        git clone --branch "v${TORCH_VERSION}" --depth 1 "${TORCH_REPO}" "${SRC_DIR}" && \
+        cd "${SRC_DIR}" && \
+        git submodule sync --recursive && \
+        git submodule update --init --recursive --depth 1 --jobs $(nproc); \
+        #
+        # for PATCH_URL in ${TORCH_PATCHES}; do curl -s $PATCH_URL | git apply; done; \
+        #
+        git status
+
+    FROM $BASE_IMAGE:$BASE_IMAGE_TAG
+
+    ARG TORCH_APT_PACKAGES="ccache libjpeg-dev liblzma-dev libopenblas-dev libpng-dev numactl"
+
+    RUN set -ue; \
+      # Install OS dependencies
+      apt-get update && \
+      apt-get -y install --no-install-recommends ${TORCH_APT_PACKAGES} && \
+      apt-get clean && \
+      rm -rf /var/lib/apt/lists/*
+
+    ARG TORCH_ROCM_VERSION=rocm7.2
+
+    # Triton package name: triton-rocm on PyTorch's ROCm wheel index, triton on
+    # AMD's multi-arch index
+    ARG TRITON_PACKAGE=triton-rocm
+    ARG TRITON_PIP_URL=https://download.pytorch.org/whl/rocm7.2/
+    ARG TRITON_VERSION=3.7.1
+
+    RUN set -ue; \
+      # Install Python dependencies
+      python3 -m venv /opt/venv && \
+      . /opt/venv/bin/activate; \
+      #
+      # The venv gets Ubuntu's bundled pip 24.0. Upgrade it and certifi past the
+      # eMudhra emSign CA incident (2026-10): older pip and certifi still trust
+      # the emSign root, whose intermediate CAs had insecure private keys.
+      pip install "pip @ https://files.pythonhosted.org/packages/3f/06/3e4420302363fbb71be3c7f35ce042f54bfca330e3e66b3a2e3c4cca579f/pip-26.2.2-py3-none-any.whl#sha256=fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70"; \
+      pip install --upgrade pip "certifi>=2026.10.19"; \
+      #
+      pip install \
+        ${TRITON_PACKAGE}==${TRITON_VERSION} \
+        --index-url ${TRITON_PIP_URL} && \
+      pip install /opt/rocm/share/amd_smi; \
+      #
+      # Remove the binaries and libraries of Triton's NVIDIA backend (ptxas,
+      # CUPTI, about 200 MB), which only compile and profile for NVIDIA GPUs.
+      # Its Python code stays: Triton loads every backend listed in its package
+      # metadata, and fails to import if one is missing.
+      triton_dir="$(python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')/triton"; \
+      rm -rf "$triton_dir/backends/nvidia/bin" "$triton_dir/backends/nvidia/lib"; \
+      python -c "from triton.backends import backends; assert 'amd' in backends, sorted(backends)"
+
+    ARG TORCH_GPU_ARCH=gfx90a
+    ARG TORCH_VERSION=2.13.0
+
+    ENV PYTORCH_ROCM_ARCH=${TORCH_GPU_ARCH}
+
+    ARG SRC_DIR
+    ARG WHEEL_DIR
+
+    RUN --mount=type=secret,id=github-netrc,target=/root/.netrc,mode=0600 \
+        --mount=from=src,source=${SRC_DIR},target=${SRC_DIR},rw \
+        --mount=type=cache,id=torch-ccache,target=/build/.cache/ccache \
+      #
+      set -ue; \
+      # Build PyTorch
+      export GPU_ARCH_TYPE=rocm; \
+      export ROCM_HOME=/opt/rocm; \
+      export DESIRED_CUDA=${TORCH_ROCM_VERSION}; \
+      #
+      export MAX_JOBS="$(nproc)"; \
+      #
+      export CC=gcc; \
+      export CXX=g++; \
+      # Pass the silent flag directly to PyTorch's CMake configuration engine
+      export CMAKE_C_FLAGS="-w"; \
+      export CMAKE_CXX_FLAGS="-w"; \
+      export CMAKE_HIP_FLAGS="-w"; \
+      # hipcc adds these flags to every compile it runs, whatever CMake passes
+      export HIPCC_COMPILE_FLAGS_APPEND="-w"; \
+      # Set ccache path
+      export CCACHE_DIR=/build/.cache/ccache CCACHE_MAXSIZE=5G; \
+      #
+      export USE_CUDA=0; \
+      export USE_XCCL=0; \
+      export USE_XPU=0; \
+      export USE_ROCM=1; \
+      # Composable Kernel Enforcements
+      export USE_ROCM_CK_SDPA=0; \
+      export USE_ROCM_CK_GEMM=0; \
+      #
+      # MPI disabled for PyTorch 2.11.0 to avoid memory corruption at torch library exit
+      export USE_MPI=0; \
+      export USE_C10D_MPI=0; \
+      export USE_SYSTEM_NCCL=1; \
+      export USE_STATIC_NCCL=0; \
+      # Flags on official build script
+      # https://github.com/pytorch/pytorch/blob/v2.11.0/.ci/manywheel/build_rocm.sh#L10
+      #
+      export BUILD_TEST=0; \
+      export INSTALL_TEST=0; \
+      #
+      export PYTORCH_BUILD_VERSION=${TORCH_VERSION}+${TORCH_ROCM_VERSION}.lumi.aif.$(date -u +'%Y%m%d%H%M%S'); \
+      export PYTORCH_BUILD_NUMBER=1; \
+      #
+      . /opt/venv/bin/activate && \
+      mkdir -p ${WHEEL_DIR} && \
+      cd ${SRC_DIR} && \
+      pip install -r requirements-build.txt && \
+      python tools/amd_build/build_amd.py && \
+      python -m pip wheel --no-build-isolation --no-deps -v -w ${WHEEL_DIR} .; \
+      #
+      wheel_path="$(find ${WHEEL_DIR}  -mindepth 1 -maxdepth 1 -type f -name '*.whl')" && \
+      test $(echo $wheel_path | wc -w) = 1 && \
+      cd .. && pip install $wheel_path; \
+      #
+      ccache -s; \
+      #
+      rm -rf ${WHEEL_DIR}
+
+    # ARG FAKE_TRITON_REPO
+    # ARG FAKE_TRITON_COMMIT
+
+    ARG TORCHAUDIO_PIP_URL=https://download.pytorch.org/whl/rocm7.2/
+    ARG TORCHAUDIO_VERSION=2.11.0
+
+    ARG TORCHCODEC_PIP_URL=https://download.pytorch.org/whl/cpu/
+    ARG TORCHCODEC_VERSION=0.17.0
+
+    ARG TORCHVISION_PIP_URL=https://download.pytorch.org/whl/rocm7.2/
+    ARG TORCHVISION_VERSION=0.28.0
+
+    RUN set -e; \
+      . /opt/venv/bin/activate && \
+      #
+      pip install \
+        torchvision[device-${TORCH_GPU_ARCH}]==${TORCHVISION_VERSION} \
+        --index-url ${TORCHVISION_PIP_URL} && \
+      pip install \
+        torchaudio==${TORCHAUDIO_VERSION} \
+        --index-url ${TORCHAUDIO_PIP_URL} && \
+      pip install \
+        torchcodec==${TORCHCODEC_VERSION} \
+        --index-url=${TORCHCODEC_PIP_URL} && \
+      # pip install "git+${FAKE_TRITON_REPO}@${FAKE_TRITON_COMMIT}" && \
+      python -c "import torch; print(torch.__version__)"; \
+      #
+      # Add SBOM
+      #
+      apt_json="$(dpkg-query -W -f='${Package}\t${Version}\n' | jq -R -s 'split("\n")[:-1] | map(split("\t") | {name: .[0], version: .[1]})')" && \
+      pip_json="$(pip list --format=json)" && \
+      jq -n \
+        --argjson apt "$apt_json" \
+        --argjson pip "$pip_json" \
+        '{apt: $apt, pip: $pip}' > /.sbom.json
+
+    # force all RCCL streams to be high priority
+    ENV TORCH_NCCL_HIGH_PRIORITY=1
+
+    ENV VIRTUAL_ENV="/opt/venv"
+    ENV PATH="/opt/venv/bin:$PATH"
+    ENV PYTHONPATH="/opt/venv/lib/python3.12/site-packages"
+
+    RUN printf '#!/usr/bin/env bash\n\
+    if [ "${SLURM_NNODES}" = 1 ] && [ -z "${SLURM_GPUS_ON_NODE}" ]; then\n\
+        export FI_HMEM_DISABLE_P2P=1\n\
+    fi\n\
+    exec "$@"\n' > /opt/oci-entrypoint.sh && chmod +x /opt/oci-entrypoint.sh
+
+    ENTRYPOINT ["/opt/oci-entrypoint.sh"]
+
+- name: lumi-multitorch-full-u24r72f21m50t213
+  base: lumi-multitorch-torch-u24r72f21m50t213
+  desc: |
+    **Overview**<br>
+    This is a multipurpose ML/AI image that builds on its base image by adding a
+    comprehensive selection of tools and libraries for machine learning and AI
+    workloads. The image is optimized to run on LUMI but should also work on other
+    systems with MI250x GPUs and Slingshot interconnect.
+
+    **Details**<br>
+    Base image: lumi-multitorch-torch-u24r72f21m50t213-20261203_155213<br>
+    GPU architectures: gfx90a<br>
+    Components:
+      - Apex (from https://github.com/ROCm/apex commit 86db3b2)
+      - Causal Conv1D (from https://github.com/Dao-AILab/causal-conv1d commit cd81f04)
+      - DeepSpeed 0.20.2 (with locally built ops addons)
+      - Flash Attention (from https://github.com/ROCm/flash-attention commit b664ea0)
+      - Megatron LM (experimental) (from https://github.com/ROCm/Megatron-LM commit 9784f40)
+      - vLLM v0.30.0 (from https://github.com/vllm-project/vllm commit ced6857)
+      - xFormers (from https://github.com/facebookresearch/xformers commit 03b91d7)
+
+    Additional Python packages from PyPI:
+      - accelerate
+      - bitsandbytes
+      - datasets
+      - evaluate
+      - h5py
+      - huggingface-hub
+      - jupyter
+      - kernels
+      - lightning
+      - marimo
+      - matplotlib
+      - mlflow
+      - mpi4py
+      - numba
+      - pandas
+      - peft
+      - scipy
+      - sentence-transformers
+      - sentencepiece
+      - tensorboard
+      - trl
+      - ultralytics-opencv-headless
+      - flask-restful
+      - nltk
+      - omegaconf
+      - tensorstore
+      - wandb
+
+  template: full/Rocm_Multipurpose
+  env:
+  - FULL_GPU_ARCH=gfx90a
+  - FULL_MAX_JOBS=
+  - FULL_APT_PACKAGES="libaio-dev libaio1t64 ffmpeg apt-transport-https ca-certificates libfmt-dev libmsgpack-dev libsqlite3-dev libsuitesparse-dev sqlite3"
+  - FULL_PIP_PACKAGES="accelerate bitsandbytes datasets evaluate h5py huggingface-hub jupyter kernels lightning marimo matplotlib mlflow mpi4py numba pandas peft scipy sentence-transformers sentencepiece tensorboard trl ultralytics-opencv-headless flask-restful nltk omegaconf tensorstore wandb"
+  - BUILD_PIP_PACKAGES="pybind11 setuptools_rust setuptools_scm"
+  - APEX_REPO=https://github.com/ROCm/apex
+  - APEX_COMMIT=86db3b2
+  - CAUSAL_CONV1D_REPO=https://github.com/Dao-AILab/causal-conv1d
+  - CAUSAL_CONV1D_COMMIT=cd81f04
+  - DEEPSPEED_VERSION=0.20.2
+  - FLASH_ATTENTION_REPO=https://github.com/ROCm/flash-attention
+  - FLASH_ATTENTION_COMMIT=b664ea0
+  - MEGATRON_LM_REPO=https://github.com/ROCm/Megatron-LM
+  - MEGATRON_LM_COMMIT=9784f40
+  - VLLM_REPO=https://github.com/vllm-project/vllm
+  - VLLM_COMMIT=ced6857
+  - VLLM_VERSION=v0.30.0
+  - XFORMERS_REPO=https://github.com/facebookresearch/xformers
+  - XFORMERS_COMMIT=03b91d7
+  export:
+    def:
+  cf_hash: 1160c4cf89610676bad17b473e4ca7d45c4d3b65
+  cf_lineage: 88143751b09a7189bb54f8472667a623128cbc47,54c4545ac3a8a79156e70f8052b9267f727f2d3e,047026d376632cae057f86a720deb6edd5b19c54,05d860a350b57054c89d77e203d1e18288865af9,1160c4cf89610676bad17b473e4ca7d45c4d3b65
+  cf_text: |
+    ARG BASE_IMAGE=lumi-multitorch-torch-u24r72f21m50t213
+    ARG BASE_IMAGE_TAG
+
+    # Stages:
+    # - base: Ubuntu packages and the ROCm version file, shared by all stages
+    # - builder: build tools and settings for compiling the packages
+    # - each individual stage builds the wheel of one package into /wheels
+    # - the final stage installs the Python packages and the built wheels on base
+    #
+    # Each package stage only declares the ARGs of its own package, so changing
+    # e.g. the vLLM commit only rebuilds the vllm stage and the final install.
+    # The build stages and their settings are not part of the final image.
+
+    #
+    # Base for the builder stages and the final image
+    #
+    FROM $BASE_IMAGE:$BASE_IMAGE_TAG AS base
+
+    ARG FULL_APT_PACKAGES="libaio-dev libaio1t64 ffmpeg apt-transport-https ca-certificates libfmt-dev libmsgpack-dev libsqlite3-dev libsuitesparse-dev sqlite3"
+
+    RUN set -ue; \
+      #
+      # Recreate the ROCm version file if it's missing: the ROCm multi-arch
+      # packages (7.14) don't ship it, unlike rocm-core in ROCm 7.2. apex and
+      # DeepSpeed read the ROCm version from it, and otherwise try to parse it
+      # from the PyTorch version string, which fails.
+      #
+      if [ ! -s /opt/rocm/.info/version ]; then \
+        mkdir -p /opt/rocm/.info; \
+        awk '/^#define ROCM_VERSION_(MAJOR|MINOR|PATCH) /{v=v (v?".":"") $3} END{print v}' \
+          /opt/rocm/include/rocm-core/rocm_version.h > /opt/rocm/.info/version; \
+      fi; \
+      test -s /opt/rocm/.info/version; \
+      #
+      apt-get update && \
+      apt-get -y --no-install-recommends install ${FULL_APT_PACKAGES} && \
+      rm -rf /var/lib/apt/lists/*
+
+    #
+    # Build environment shared by the package stages
+    #
+    FROM base AS builder
+
+    ARG BUILD_PIP_PACKAGES="pybind11 setuptools_rust setuptools_scm"
+    ARG FULL_GPU_ARCH=gfx90a
+    ARG FULL_MAX_JOBS=
+
+    # Settings for the package builds. As ENV of a build stage, they apply to
+    # the stages built on this one but are not part of the final image.
+    #
+    # Target GPU architecture, and the number of parallel compile jobs. An empty
+    # MAX_JOBS means one per CPU core, see the package builds.
+    ENV GPU_ARCH=${FULL_GPU_ARCH}
+    ENV MAX_JOBS=${FULL_MAX_JOBS}
+    #
+    # Cache compiler output in the full-ccache cache mount, which persists
+    # between builds. PyTorch's extension builder runs the HIP compiler given in
+    # PYTORCH_NVCC, and vLLM uses ccache whenever installed.
+    #
+    # The HIP compiler flags are given in PYTORCH_NVCC, so that they are on
+    # the compile command lines. ccache doesn't see flags given in the
+    # environment (HIPCC_COMPILE_FLAGS_APPEND), so it would reuse output, warnings
+    # included, from compiles without them. The flags silence Clang warnings that
+    # xformers turns into errors with -Werror:
+    # - deprecated-attributes: HIP attributes on deduction guides in Composable
+    #   Kernel headers (flash-attention, xformers)
+    # - c++20-extensions: C++20 bit-field initializers in PyTorch 2.13 headers,
+    #   which xformers compiles with -std=c++17
+    ENV CCACHE_DIR=/root/.cache/ccache
+    ENV CCACHE_MAXSIZE=20G
+    ENV PYTORCH_NVCC="ccache /opt/rocm/bin/hipcc -Wno-deprecated-attributes -Wno-c++20-extensions"
+    #
+    ENV SRC_DIR=/opt/src
+
+    RUN set -ue; \
+      #
+      mkdir ${SRC_DIR} /wheels; \
+      #
+      # Some HIP builds detect the GPU with amdgpu-arch and complain that "system
+      # GPU detection was unsuccessful" when the build host has no GPU, even with
+      # the GPU architecture options set. Make amdgpu-arch report the target GPU
+      # architecture. This is only in the builder stages, not in the final image.
+      #
+      mv /opt/rocm/lib/llvm/bin/amdgpu-arch /opt/rocm/lib/llvm/bin/amdgpu-arch.really; \
+      printf "#!/bin/bash\necho ${GPU_ARCH}\n" > /opt/rocm/lib/llvm/bin/amdgpu-arch; \
+      chmod a+rx /opt/rocm/lib/llvm/bin/amdgpu-arch; \
+      #
+      pip install --upgrade-strategy=only-if-needed ${BUILD_PIP_PACKAGES}
+
+    #
+    # Build Flash Attention
+    #
+    FROM builder AS flash-attention
+
+    ARG FLASH_ATTENTION_COMMIT=b664ea0
+    ARG FLASH_ATTENTION_REPO=https://github.com/ROCm/flash-attention
+
+    RUN --mount=type=secret,id=github-netrc,target=/root/.netrc,mode=0600 \
+        --mount=type=cache,id=full-ccache,target=/root/.cache/ccache \
+      #
+      set -ue; \
+      export MAX_JOBS="${MAX_JOBS:-$(nproc)}"; \
+      #
+      git clone $FLASH_ATTENTION_REPO ${SRC_DIR}/flash-attention; \
+      cd ${SRC_DIR}/flash-attention; \
+      git checkout $FLASH_ATTENTION_COMMIT; \
+      #
+      export FLASH_ATTN_LOCAL_VERSION="lumi.aif.${GPU_ARCH}.${FLASH_ATTENTION_COMMIT}"; \
+      # Build from source, without looking for a prebuilt wheel ("TRUE" is the only
+      # value flash-attention accepts)
+      export FLASH_ATTENTION_FORCE_BUILD=TRUE; \
+      #
+      BUILD_TARGET=rocm GPU_ARCHS=$GPU_ARCH \
+        python -m pip wheel --no-build-isolation --no-deps -v -w /wheels .; \
+      test $(find /wheels -name '*.whl' | wc -l) = 1; \
+      #
+      cd .. && rm -rf ${SRC_DIR}/flash-attention
+
+    #
+    # Build causal-conv1d
+    #
+    FROM builder AS causal-conv1d
+
+    ARG CAUSAL_CONV1D_COMMIT=cd81f04
+    ARG CAUSAL_CONV1D_REPO=https://github.com/Dao-AILab/causal-conv1d
+
+    RUN --mount=type=secret,id=github-netrc,target=/root/.netrc,mode=0600 \
+        --mount=type=cache,id=full-ccache,target=/root/.cache/ccache \
+      #
+      set -ue; \
+      export MAX_JOBS="${MAX_JOBS:-$(nproc)}"; \
+      #
+      git clone $CAUSAL_CONV1D_REPO ${SRC_DIR}/causal-conv1d; \
+      cd ${SRC_DIR}/causal-conv1d; \
+      git checkout $CAUSAL_CONV1D_COMMIT; \
+      #
+      export PYTORCH_ROCM_ARCH_OVERRIDE="${GPU_ARCH}"; \
+      export HIP_ARCHITECTURES="${GPU_ARCH}"; \
+      export CAUSAL_CONV1D_LOCAL_VERSION="lumi.aif.${GPU_ARCH}.${CAUSAL_CONV1D_COMMIT}"; \
+      # Build from source, without looking for a prebuilt wheel ("TRUE" is the only
+      # value causal-conv1d accepts)
+      export CAUSAL_CONV1D_FORCE_BUILD=TRUE; \
+      #
+      pip wheel --no-deps --no-build-isolation -v -w /wheels .; \
+      test $(find /wheels -name '*.whl' | wc -l) = 1; \
+      #
+      cd .. && rm -rf ${SRC_DIR}/causal-conv1d
+
+    #
+    # Build xFormers
+    #
+    FROM builder AS xformers
+
+    ARG XFORMERS_COMMIT=03b91d7
+    ARG XFORMERS_REPO=https://github.com/facebookresearch/xformers
+
+    RUN --mount=type=secret,id=github-netrc,target=/root/.netrc,mode=0600 \
+        --mount=type=cache,id=full-ccache,target=/root/.cache/ccache \
+      #
+      set -ue; \
+      export MAX_JOBS="${MAX_JOBS:-$(nproc)}"; \
+      #
+      git clone $XFORMERS_REPO ${SRC_DIR}/xformers; \
+      cd ${SRC_DIR}/xformers; \
+      git checkout $XFORMERS_COMMIT; \
+      git submodule update --init --recursive; \
+      #
+      export XFORMERS_CK_FLASH_ATTN=1; \
+      export HIP_ARCHITECTURES="${GPU_ARCH}"; \
+      #
+      # BUILD_VERSION replaces the version xformers would otherwise build from
+      # version.txt and a +<commit>.d<date> suffix.
+      export BUILD_VERSION="$(cat version.txt)+lumi.aif.${GPU_ARCH}.${XFORMERS_COMMIT}"; \
+      #
+      pip wheel --no-deps --no-build-isolation -v -w /wheels .; \
+      test $(find /wheels -name '*.whl' | wc -l) = 1; \
+      #
+      cd .. && rm -rf ${SRC_DIR}/xformers
+
+    #
+    # Build Apex
+    #
+    FROM builder AS apex
+
+    ARG APEX_COMMIT=86db3b2
+    ARG APEX_REPO=https://github.com/ROCm/apex
+
+    RUN --mount=type=secret,id=github-netrc,target=/root/.netrc,mode=0600 \
+        --mount=type=cache,id=full-ccache,target=/root/.cache/ccache \
+      #
+      set -ue; \
+      export MAX_JOBS="${MAX_JOBS:-$(nproc)}"; \
+      #
+      git clone "${APEX_REPO}" ${SRC_DIR}/apex; \
+      cd ${SRC_DIR}/apex; \
+      git checkout "${APEX_COMMIT}"; \
+      #
+      export PYTORCH_ROCM_ARCH="${GPU_ARCH}"; \
+      #
+      # Silence the most frequent harmless warnings: ignored hipError_t return
+      # values, loops the compiler can't unroll and the missing parentheses in
+      # "flag_vec4 = element_count & 3 == 0", a variable that is never used, in
+      # apex's HIP code (hipcc), the C++20 bit-field initializers in PyTorch 2.13
+      # headers (CFLAGS), and deprecated PyTorch APIs used by apex (both).
+      # CFLAGS replaces Python's default flags, so it repeats -DNDEBUG from them,
+      # which leaves out the assert() checks of the C++ code.
+      export PYTORCH_NVCC="${PYTORCH_NVCC} -Wno-unused-value -Wno-pass-failed -Wno-parentheses -Wno-deprecated-declarations"; \
+      export CFLAGS="-DNDEBUG -Wno-c++20-extensions -Wno-deprecated-declarations"; \
+      #
+      # Version the wheel as <apex version>+lumi.aif.<GPU arch>.<commit>.
+      # BUILD_VERSION replaces the version apex would read from version.txt.
+      export BUILD_VERSION="$(cat version.txt)+lumi.aif.${GPU_ARCH}.${APEX_COMMIT}"; \
+      #
+      APEX_BUILD_CPP_OPS=1 APEX_BUILD_CUDA_OPS=1 \
+        pip wheel --no-deps --no-build-isolation -v -w /wheels .; \
+      test $(find /wheels -name '*.whl' | wc -l) = 1; \
+      #
+      cd .. && rm -rf ${SRC_DIR}/apex
+
+    #
+    # Build vLLM
+    #
+    FROM builder AS vllm
+
+    ARG VLLM_COMMIT=ced6857
+    ARG VLLM_REPO=https://github.com/vllm-project/vllm
+    ARG VLLM_VERSION=v0.30.0
+
+    RUN --mount=type=secret,id=github-netrc,target=/root/.netrc,mode=0600 \
+        --mount=type=cache,id=full-ccache,target=/root/.cache/ccache \
+      #
+      set -ue; \
+      export MAX_JOBS="${MAX_JOBS:-$(nproc)}"; \
+      #
+      git clone ${VLLM_REPO} ${SRC_DIR}/vllm; \
+      cd ${SRC_DIR}/vllm; \
+      git fetch --tags; \
+      git checkout $VLLM_COMMIT; \
+      #
+      export MAKEFLAGS="-j${MAX_JOBS}"; \
+      # revisit: which of the arch defs really makes a difference
+      # export AMDGPU_TARGETS=$GPU_ARCH; \
+      # export GPU_ARCHS=$GPU_ARCH; \
+      # export GPU_TARGETS=$GPU_ARCH; \
+      # export HIP_ARCHITECTURES=$GPU_ARCH; \
+      export VLLM_TARGET_DEVICE=rocm; \
+      export PYTORCH_ROCM_ARCH=$GPU_ARCH; \
+      export VLLM_VERSION_OVERRIDE=${VLLM_VERSION}+lumi.aif.${GPU_ARCH}.${VLLM_COMMIT}; \
+      #
+      # vLLM bundles triton_kernels (vllm/third_party/triton_kernels) from the
+      # ROCm Triton commit pinned in cmake/external_projects/triton_kernels.cmake.
+      # From v0.31.0 on, that is from the Triton 3.8 branch, which imports names
+      # that Triton 3.7.1 doesn't have, e.g. is_hip_gfx1250, and vLLM's MXFP4 MoE
+      # code (gpt-oss) needs its API. The final stage imports it as a check.
+      python setup.py bdist_wheel -v --dist-dir=/wheels; \
+      test $(find /wheels -name '*.whl' | wc -l) = 1; \
+      #
+      cd .. && rm -rf ${SRC_DIR}/vllm
+
+    #
+    # Build DeepSpeed
+    #
+    FROM builder AS deepspeed
+
+    ARG DEEPSPEED_VERSION=0.20.2
+
+    RUN --mount=type=cache,id=full-ccache,target=/root/.cache/ccache \
+      #
+      set -ue; \
+      export MAX_JOBS="${MAX_JOBS:-$(nproc)}"; \
+      #
+      src=${SRC_DIR}/deepspeed; \
+      mkdir -p $src; \
+      python -m pip download \
+        "deepspeed==${DEEPSPEED_VERSION}" \
+        --no-deps \
+        --no-binary=:all: \
+        -d "$src"; \
+      # Build in a fixed directory: pip would unpack the sdist into a random
+      # temporary directory, whose path ccache can't match between builds
+      tar -xzf "$src/deepspeed-${DEEPSPEED_VERSION}.tar.gz" -C "$src"; \
+      #
+      export PYTORCH_ROCM_ARCH=$GPU_ARCH; \
+      export DS_ACCELERATOR=cuda; \
+      export DS_BUILD_OPS=1; \
+      # DeepSpeed builds its ops without ninja by default, and then PyTorch runs
+      # hipcc directly instead of PYTORCH_NVCC, i.e. without ccache. Ninja also
+      # compiles in parallel (MAX_JOBS).
+      export DS_ENABLE_NINJA=1; \
+      #
+      # Some extensions need to be disabled
+      #
+      # https://github.com/deepspeedai/DeepSpeed/issues/7843#issuecomment-3896637925
+      #
+      export DS_BUILD_INFERENCE_CORE_OPS=0; \
+      export DS_BUILD_CUTLASS_OPS=0; \
+      export DS_BUILD_RAGGED_DEVICE_OPS=0; \
+      export DS_BUILD_RAGGED_OPS=0; \
+      # Since 0.19.8, FP Quantizer is built with any Triton version, and its
+      # kernels don't compile with hipcc (declaration shadows template parameter)
+      export DS_BUILD_FP_QUANTIZER=0; \
+      export DS_BUILD_STRING="+lumi.aif.${GPU_ARCH}.dsops"; \
+      #
+      # Silence the most frequent harmless warnings in DeepSpeed's HIP code
+      # (hipcc) and C++ code (g++), mostly from its headers, e.g. gemm_test_hip.h:
+      # ignored hipError_t return values (unused-value, unused-result), implicit
+      # capture of this by [=], deprecated in C++20 (deprecated-this-capture,
+      # deprecated), deprecated PyTorch APIs, e.g. Tensor.data<T>()
+      # (deprecated-declarations), "#pragma unroll", which g++ doesn't know
+      # (unknown-pragmas), and loops the compiler can't unroll (pass-failed).
+      # For g++, in CPPFLAGS, which setuptools adds to Python's default flags,
+      # unlike CFLAGS, which would replace them, e.g. -DNDEBUG.
+      export PYTORCH_NVCC="${PYTORCH_NVCC} -Wno-unused-value -Wno-deprecated-this-capture -Wno-deprecated-declarations -Wno-pass-failed"; \
+      export CPPFLAGS="-Wno-unused-result -Wno-deprecated -Wno-deprecated-declarations -Wno-unknown-pragmas"; \
+      #
+      python -m pip wheel \
+        "$src/deepspeed-${DEEPSPEED_VERSION}" \
+        --no-deps \
+        --no-build-isolation \
+        -v \
+        -w /wheels; \
+      test $(find /wheels -name '*.whl' | wc -l) = 1; \
+      #
+      rm -rf $src
+
+    #
+    # Build Megatron LM (experimental for testing)
+    #
+    FROM builder AS megatron-lm
+
+    ARG MEGATRON_LM_REPO=https://github.com/ROCm/Megatron-LM
+    ARG MEGATRON_LM_COMMIT=9784f40
+
+    RUN --mount=type=secret,id=github-netrc,target=/root/.netrc,mode=0600 \
+      #
+      set -ue; \
+      export MAX_JOBS="${MAX_JOBS:-$(nproc)}"; \
+      #
+      git clone ${MEGATRON_LM_REPO} ${SRC_DIR}/megatronlm; \
+      cd ${SRC_DIR}/megatronlm; \
+      git checkout ${MEGATRON_LM_COMMIT}; \
+      #
+      # Version the wheel as <Megatron version>+lumi.aif.<commit>. NO_VCS_VERSION
+      # stops Megatron from appending +<git hash> during the build.
+      export NO_VCS_VERSION=1; \
+      sed -i "/^__version__ = /a __version__ += '+lumi.aif.${MEGATRON_LM_COMMIT}'" megatron/core/package_info.py; \
+      #
+      pip wheel --no-deps -w /wheels .; \
+      test $(find /wheels -name '*.whl' | wc -l) = 1; \
+      #
+      cd .. && rm -rf ${SRC_DIR}/megatronlm
+
+    #
+    # Install llmcompressor
+    #
+    # Disabled: llm-compressor 0.14 needs compressed-tensors 0.19, but vLLM
+    # 0.30-0.32 pin compressed-tensors==0.17.0, and llm-compressor fails to import with it.
+    # Enable again when vLLM moves to compressed-tensors 0.19, as a build stage
+    # like the ones above and an install step in the final stage.
+    #
+    # ARG LLMCOMPRESSOR_REPO
+    # ARG LLMCOMPRESSOR_COMMIT
+    #
+    # RUN --mount=type=secret,id=github-netrc,target=/root/.netrc,mode=0600 \
+    #   #
+    #   set -ue; \
+    #   export MAX_JOBS="${MAX_JOBS:-$(nproc)}"; \
+    #   #
+    #   git clone ${LLMCOMPRESSOR_REPO} ${SRC_DIR}/llmcompressor; \
+    #   cd ${SRC_DIR}/llmcompressor; \
+    #   git checkout ${LLMCOMPRESSOR_COMMIT}; \
+    #   #
+    #   # Version the wheel as <release tag>+lumi.aif.<commit>. setuptools_scm uses
+    #   # SETUPTOOLS_SCM_PRETEND_VERSION as the version instead of computing it.
+    #   export SETUPTOOLS_SCM_PRETEND_VERSION="$(git describe --tags --abbrev=0)+lumi.aif.${LLMCOMPRESSOR_COMMIT}"; \
+    #   #
+    #   pip wheel --no-deps -v -w ${SRC_DIR}/llmcompressor/dist .; \
+    #   wheel_path="$(find ${SRC_DIR}/llmcompressor/dist -mindepth 1 -maxdepth 1 -type f -name '*.whl')"; \
+    #   test $(echo $wheel_path | wc -w) = 1; \
+    #   #
+    #   # Install without dependencies, so that the versions vLLM needs are kept.
+    #   # Otherwise llm-compressor would replace e.g. compressed-tensors, which
+    #   # vLLM pins to an exact version. Check that it still imports.
+    #   cd .. && pip install --no-deps $wheel_path; \
+    #   python -c "import llmcompressor; print('llmcompressor', llmcompressor.__version__)"; \
+    #   rm -rf ${SRC_DIR}/llmcompressor;
+
+    #
+    # Final image: the Python packages and the built wheels on top of base
+    #
+    FROM base
+
+    # Don't send usage statistics to third parties: vLLM to stats.vllm.ai,
+    # Hugging Face Hub to huggingface.co and MLflow to Databricks. DO_NOT_TRACK
+    # is the common opt-out that some other tools follow as well, but MLflow
+    # accepts only DO_NOT_TRACK=true, so it has its own. Users can unset these to
+    # opt in. Set before the build steps, so that the build doesn't send any
+    # either, nor leave an MLflow installation ID in /root/.config/mlflow, which
+    # all users running the image as root would share.
+    ENV VLLM_NO_USAGE_STATS=1
+    ENV HF_HUB_DISABLE_TELEMETRY=1
+    ENV MLFLOW_DISABLE_TELEMETRY=true
+    ENV DO_NOT_TRACK=1
+
+    ARG VLLM_VERSION=v0.30.0
+
+    # Install the built wheels first, in the same order as they used to be
+    # built, so that their dependencies, vLLM's pinned ones in particular, decide
+    # the versions of shared packages.
+    RUN --mount=type=bind,from=flash-attention,source=/wheels,target=/wheels/flash-attention \
+        --mount=type=bind,from=causal-conv1d,source=/wheels,target=/wheels/causal-conv1d \
+        --mount=type=bind,from=xformers,source=/wheels,target=/wheels/xformers \
+        --mount=type=bind,from=apex,source=/wheels,target=/wheels/apex \
+        --mount=type=bind,from=vllm,source=/wheels,target=/wheels/vllm \
+        --mount=type=bind,from=deepspeed,source=/wheels,target=/wheels/deepspeed \
+        --mount=type=bind,from=megatron-lm,source=/wheels,target=/wheels/megatron-lm \
+      #
+      set -eu; \
+      #
+      # With PyTorch's ROCm wheels, Triton is the triton-rocm package. It has the
+      # same triton module as the CUDA triton package, but another name, so a
+      # requirement for triton, e.g. from vLLM's xgrammar, would install the CUDA
+      # triton from PyPI over it. Install a stub package named triton with the
+      # same version, which only requires triton-rocm, so that such requirements
+      # are already met. The stub contains no files of the triton module.
+      rocm_triton="$(pip show triton-rocm 2>/dev/null | awk '/^Version:/{print $2}')"; \
+      if [ -n "$rocm_triton" ] && ! pip show triton >/dev/null 2>&1; then \
+        mkdir /tmp/triton-stub; \
+        printf '[build-system]\nrequires = ["setuptools"]\nbuild-backend = "setuptools.build_meta"\n\n[project]\nname = "triton"\nversion = "%s"\ndescription = "Stub that makes requirements for triton use triton-rocm"\ndependencies = ["triton-rocm==%s"]\n\n[tool.setuptools]\npackages = []\n' \
+          "$rocm_triton" "$rocm_triton" > /tmp/triton-stub/pyproject.toml; \
+        pip install /tmp/triton-stub; \
+        rm -rf /tmp/triton-stub; \
+      fi; \
+      #
+      # Keep the installed PyTorch packages: constrain them to their exact
+      # versions, so that a package needing other versions stops the install
+      # instead of replacing them, e.g. with CUDA builds from PyPI
+      pip list --format=freeze | grep -E -i '^(torch|torchvision|torchaudio|triton([-_]rocm)?)==' > /tmp/constraints.txt; \
+      export PIP_CONSTRAINT=/tmp/constraints.txt; \
+      #
+      pip install /wheels/flash-attention/*.whl; \
+      pip install /wheels/causal-conv1d/*.whl; \
+      pip install /wheels/xformers/*.whl; \
+      pip install /wheels/apex/*.whl; \
+      #
+      pip install /wheels/vllm/*.whl; \
+      # Install vLLM audio libraries
+      pip install vllm[audio]==${VLLM_VERSION}; \
+      #
+      pip install /wheels/deepspeed/*.whl; \
+      #
+      pip install /wheels/megatron-lm/*.whl; \
+      # Fix python -c "from megatron.core.datasets.utils import compile_helpers; compile_helpers()"
+      DIR=/opt/venv/lib/python3.12/site-packages/megatron/core/datasets; \
+      printf 'all:\n\t@ls helpers_cpp*.so >/dev/null 2>&1 || { echo "helpers_cpp .so missing" >&2; exit 1; }\n' > "$DIR/Makefile";
+
+    ARG BUILD_PIP_PACKAGES="pybind11 setuptools_rust setuptools_scm"
+    ARG FULL_PIP_PACKAGES="accelerate bitsandbytes datasets evaluate h5py huggingface-hub jupyter kernels lightning marimo matplotlib mlflow mpi4py numba pandas peft scipy sentence-transformers sentencepiece tensorboard trl ultralytics-opencv-headless flask-restful nltk omegaconf tensorstore wandb"
+
+    # Install the extra Python packages last. Changing their list then only
+    # reruns this step.
+    RUN set -eu; \
+      #
+      # Keep the PyTorch packages and our own builds (versions with +lumi.aif)
+      # at their installed versions, as constraints and as requirements. As
+      # requirements, pip also resolves their dependencies, so the extra packages
+      # can't break e.g. vLLM's exact pins, while the other installed packages may
+      # still change for them.
+      pins="$(pip list --format=freeze | grep -E -i '^(torch|torchvision|torchaudio|triton([-_]rocm)?)==|\+lumi\.aif')"; \
+      echo "$pins" > /tmp/constraints.txt; \
+      cat /tmp/constraints.txt; \
+      export PIP_CONSTRAINT=/tmp/constraints.txt; \
+      #
+      pip install $pins ${BUILD_PIP_PACKAGES} ${FULL_PIP_PACKAGES}; \
+      #
+      # Remove the CUDA libraries of bitsandbytes (libbitsandbytes_cuda*.so,
+      # about 115 MB), which its wheel ships for all platforms. On ROCm it loads
+      # the library for PyTorch's ROCm version, e.g. libbitsandbytes_rocm72.so,
+      # and the CUDA ones couldn't load anyway, as the image has no CUDA.
+      bnb_dir="$(python -c 'import importlib.util, os; s = importlib.util.find_spec("bitsandbytes"); print(os.path.dirname(s.origin) if s else "")')"; \
+      if [ -n "$bnb_dir" ]; then \
+        rm -f "$bnb_dir"/libbitsandbytes_cuda*.so; \
+        python -c "import bitsandbytes.cextension as c; assert c.BNB_BACKEND == 'ROCm', c.BNB_BACKEND"; \
+      fi; \
+      #
+      # Check that our PyTorch is still the one installed.
+      python -c "import torch; assert torch.version.hip and 'lumi.aif' in torch.__version__, torch.__version__"; \
+      #
+      # Check that the triton module is still the ROCm one
+      if [ -n "$(pip show triton-rocm 2>/dev/null)" ]; then \
+        python -c "import triton; from importlib.metadata import version; assert triton.__version__ == version('triton-rocm'), (triton.__version__, version('triton-rocm'))"; \
+      fi; \
+      #
+      # Check that the compiled extensions load, e.g. that they find their
+      # libraries and match our PyTorch build. This works without a GPU.
+      python -c "import torch, flash_attn_2_cuda, causal_conv1d_cuda, apex.amp_C, apex.fused_layer_norm_cuda, vllm._C_stable_libtorch, vllm.third_party.triton_kernels.target_info; from megatron.core.datasets import helpers_cpp"; \
+      #
+      # Reports for the build log. GPU checks show no GPU, as the build host has none.
+      python -m torch.utils.collect_env; \
+      python -m xformers.info; \
+      # Without a GPU, DeepSpeed would pick its CPU accelerator and report
+      # the built CUDA ops as not installed
+      DS_ACCELERATOR=cuda ds_report; \
+      python -m vllm.collect_env; \
+      # Unmet requirements, for information only, as some known conflicts are accepted
+      pip check || true
+
+    RUN set -ue; \
+      #
+      # Add SBOM
+      apt_json="$(dpkg-query -W -f='${Package}\t${Version}\n' | jq -R -s 'split("\n")[:-1] | map(split("\t") | {name: .[0], version: .[1]})')"; \
+      pip_json="$(pip list --format=json)"; \
+      jq -n --argjson apt "$apt_json" \
+            --argjson pip "$pip_json" \
+            '{apt: $apt, pip: $pip}' \
+            > /.sbom.json;
+
+    RUN printf '#!/usr/bin/env bash\n\
+    if [ "${SLURM_NNODES}" = 1 ] && [ -z "${SLURM_GPUS_ON_NODE}" ]; then\n\
+        export FI_HMEM_DISABLE_P2P=1\n\
+    fi\n\
+    if [ "${ROCR_USE_SLURM_LOCALID}" = 1 ] && [ -n "${SLURM_LOCALID}" ]; then\n\
+        export ROCR_VISIBLE_DEVICES="$SLURM_LOCALID"\n\
+    fi\n\
+    if [ "${MAP_HIP_TO_ROCR_VISIBLE_DEVICES}" = 1 ] && [ -n "${ROCR_VISIBLE_DEVICES}" ]; then\n\
+        export HIP_VISIBLE_DEVICES=`seq -s , 0 $(echo "${ROCR_VISIBLE_DEVICES%%,}" | awk -F, '\''{print NF-1}'\'')`\n\
+    fi\n\
+    exec "$@"\n' > /opt/oci-entrypoint.sh && chmod +x /opt/oci-entrypoint.sh
+
+    ENTRYPOINT ["/opt/oci-entrypoint.sh"]
+
+- name: lumi-multitorch-plus-u24r72f21m50t213
+  base: lumi-multitorch-full-u24r72f21m50t213
+  desc: |
+    **Overview**<br>
+    This experimental image builds on the full image by adding various additional
+    ML/AI libraries for testing purposes. It serves as a technology preview for
+    evaluating potential future additions to the full image and as a home for some
+    software components that are more difficult to maintain long term. The included
+    additional software may be removed without warning in minor image releases, and
+    the image is not intended for long-term use. To satisfy dependencies, some
+    libraries of the full image may be also downgraded in this image.
+
+    **Details**<br>
+    Base image: lumi-multitorch-full-u24r72f21m50t213-20261203_155213<br>
+    GPU architectures: gfx90a<br>
+    Components:
+      - Transformer Engine (from https://github.com/ROCm/TransformerEngine commit 5035366)
+      - Ray (pip package ray[default,train,tune])
+
+  template: plus/Plus
+  env:
+  - TRANSFORMER_ENGINE_REPO=https://github.com/ROCm/TransformerEngine
+  - TRANSFORMER_ENGINE_COMMIT=5035366
+  - TRANSFORMER_ENGINE_GPU_ARCH=gfx90a
+  - RAY_PIP_PACKAGES="ray[default,train,tune]"
+  export:
+    def:
+  cf_hash: 77fba9e65159cf2bd01bf9f1655f3364fb16ecad
+  cf_lineage: 88143751b09a7189bb54f8472667a623128cbc47,54c4545ac3a8a79156e70f8052b9267f727f2d3e,047026d376632cae057f86a720deb6edd5b19c54,05d860a350b57054c89d77e203d1e18288865af9,1160c4cf89610676bad17b473e4ca7d45c4d3b65,77fba9e65159cf2bd01bf9f1655f3364fb16ecad
+  cf_text: |
+    ARG BASE_IMAGE=lumi-multitorch-full-u24r72f21m50t213
+    ARG BASE_IMAGE_TAG
+
+    FROM $BASE_IMAGE:$BASE_IMAGE_TAG
+
+    ARG TRANSFORMER_ENGINE_GPU_ARCH=gfx90a
+    ARG TRANSFORMER_ENGINE_COMMIT=5035366
+    ARG TRANSFORMER_ENGINE_REPO=https://github.com/ROCm/TransformerEngine
+
+    ARG SRC_DIR="/opt/src"
+
+    ENV NVTE_FRAMEWORK=pytorch
+
+    RUN --mount=type=secret,id=github-netrc,target=/root/.netrc,mode=0600 \
+        --mount=type=cache,id=plus-ccache,target=/root/.cache/ccache \
+      set -ue; \
+      #
+      # Cache compiler output in the plus-ccache cache mount, which persists
+      # between builds: CMake runs the compilers of TE's native library through
+      # ccache (*_COMPILER_LAUNCHER), and /usr/lib/ccache first in PATH runs g++
+      # of its PyTorch extension through it. The sources are in a fixed directory,
+      # so that ccache can match them between builds.
+      export CCACHE_DIR=/root/.cache/ccache CCACHE_MAXSIZE=5G; \
+      export CMAKE_CXX_COMPILER_LAUNCHER=ccache CMAKE_HIP_COMPILER_LAUNCHER=ccache; \
+      export PATH="/usr/lib/ccache:$PATH"; \
+      #
+      export AOTRITON_TARGET_ARCH=${TRANSFORMER_ENGINE_GPU_ARCH}; \
+      #
+      export CMAKE_PREFIX_PATH=/opt/rocm; \
+      #
+      export GPU_ARCHS=${TRANSFORMER_ENGINE_GPU_ARCH}; \
+      export GPU_TARGETS=${TRANSFORMER_ENGINE_GPU_ARCH}; \
+      #
+      export NVTE_ROCM_ARCH=${TRANSFORMER_ENGINE_GPU_ARCH}; \
+      export NVTE_FUSED_ATTN=0; \
+      export NVTE_USE_ROCM=1; \
+      #
+      git clone ${TRANSFORMER_ENGINE_REPO} ${SRC_DIR}/transformer_engine; \
+      #
+      cd ${SRC_DIR}/transformer_engine; \
+      git checkout ${TRANSFORMER_ENGINE_COMMIT}; \
+      git submodule update --init --recursive; \
+      #
+      # Version the wheel as <TE version>+lumi.aif.<GPU arch>.<commit>. Without
+      # NVTE_NO_LOCAL_VERSION, TE would append its own +<commit> to the version.
+      #
+      export NVTE_NO_LOCAL_VERSION=1; \
+      sed -i "1s/\$/+lumi.aif.${TRANSFORMER_ENGINE_GPU_ARCH}.${TRANSFORMER_ENGINE_COMMIT}/" build_tools/VERSION.txt; \
+      #
+      # Silence the most frequent harmless warnings: from clang++ in TE's CMake
+      # build of its native library (HIPFLAGS, CXXFLAGS), from g++ in its PyTorch
+      # extension (CFLAGS), and setuptools' notes about directories of C++/HIP
+      # sources that aren't Python packages (PYTHONWARNINGS). CFLAGS replaces
+      # Python's default flags, so it repeats -DNDEBUG from them, which leaves
+      # out the assert() checks of the C++ code.
+      export HIPFLAGS="-Wno-pass-failed -Wno-unused-value -Wno-c++20-extensions"; \
+      export CXXFLAGS="-Wno-pass-failed -Wno-unused-value -Wno-c++20-extensions"; \
+      export CFLAGS="-DNDEBUG -Wno-c++20-extensions -Wno-interference-size -Wno-reorder -Wno-unused-result"; \
+      export PYTHONWARNINGS="ignore:Package"; \
+      #
+      # --no-build-isolation needed for pytorch HIP support detection
+      pip wheel --no-deps --no-build-isolation -v -w ${SRC_DIR}/transformer_engine/dist .; \
+      wheel_path="$(find ${SRC_DIR}/transformer_engine/dist -mindepth 1 -maxdepth 1 -type f -name '*.whl')"; \
+      test $(echo $wheel_path | wc -w) = 1; \
+      #
+      cd .. && pip install $wheel_path; \
+      rm -rf ${SRC_DIR}/transformer_engine; \
+      ccache -s; \
+      #
+      # TE is built without its fused attention backends (NVTE_FUSED_ATTN=0), so
+      # its attention uses the flash-attn package of the full image, but only if
+      # the flash-attn version is in the range this TE version supports.
+      # Otherwise TE silently falls back to its slow unfused attention.
+      python -c "import transformer_engine.pytorch; \
+    from transformer_engine.pytorch.attention.dot_product_attention.utils import FlashAttentionUtils as F; \
+    assert F.is_installed and F.version_required <= F.version < F.max_version, \
+      f'flash-attn {F.version} not supported by TE (needs >= {F.version_required}, < {F.max_version})'; \
+    print(f'TE uses flash-attn {F.version}')"
+
+    ARG RAY_PIP_PACKAGES="ray[default,train,tune]"
+
+    # Install Ray, keeping the versions of the packages of the full image: only
+    # the packages Ray needs that aren't there yet are added
+    RUN set -eu; \
+      pip list --format=freeze > /tmp/constraints.txt; \
+      PIP_CONSTRAINT=/tmp/constraints.txt pip install ${RAY_PIP_PACKAGES}; \
+      rm /tmp/constraints.txt; \
+      python -c "import ray; print('ray', ray.__version__)"; \
+      pip check || true
+
+    RUN set -e; \
+      #
+      # Add SBOM, replacing the one inherited from the base image
+      #
+      apt_json="$(dpkg-query -W -f='${Package}\t${Version}\n' | jq -R -s 'split("\n")[:-1] | map(split("\t") | {name: .[0], version: .[1]})')"; \
+      pip_json="$(pip list --format=json)"; \
+      jq -n \
+        --argjson apt "$apt_json" \
+        --argjson pip "$pip_json" \
+        '{apt: $apt, pip: $pip}' > /.sbom.json;
+
+    RUN printf '#!/usr/bin/env bash\n\
+    if [ "${SLURM_NNODES}" = 1 ] && [ -z "${SLURM_GPUS_ON_NODE}" ]; then\n\
+        export FI_HMEM_DISABLE_P2P=1\n\
+    fi\n\
+    if [ "${ROCR_USE_SLURM_LOCALID}" = 1 ] && [ -n "${SLURM_LOCALID}" ]; then\n\
+        export ROCR_VISIBLE_DEVICES="$SLURM_LOCALID"\n\
+    fi\n\
+    if [ "${MAP_HIP_TO_ROCR_VISIBLE_DEVICES}" = 1 ] && [ -n "${ROCR_VISIBLE_DEVICES}" ]; then\n\
+        export HIP_VISIBLE_DEVICES=`seq -s , 0 $(echo "${ROCR_VISIBLE_DEVICES%%,}" | awk -F, '\''{print NF-1}'\'')`\n\
+    fi\n\
+    exec "$@"\n' > /opt/oci-entrypoint.sh && chmod +x /opt/oci-entrypoint.sh
+
+    ENTRYPOINT ["/opt/oci-entrypoint.sh"]
+
+files:
+- name: "lumi-multitorch-u24r72f21m50t213-20261203_155213-release.md"
+  desc: "Template file for release notes"
+  content: |
+    # Release notes for lumi-multitorch-u24r72f21m50t213-20261203_155213
+
+    **Release links:**
+    - [Release README](https://github.com/lumi-ai-factory/laifs-container-recipes-release-artifacts/blob/main/lumi-multitorch-u24r72f21m50t213-20261203_155213/lumi-multitorch-u24r72f21m50t213-20261203_155213.md)
+    - [GitHub release](https://github.com/lumi-ai-factory/laifs-container-recipes/releases/tag/lumi-multitorch-u24r72f21m50t213-20261203_155213)
+    - [Recipe changes](https://github.com/lumi-ai-factory/laifs-container-recipes/compare/<PREVIOUS-RELEASE-ID>...lumi-multitorch-u24r72f21m50t213-20261203_155213)
+    - [Known issues](https://github.com/lumi-ai-factory/laifs-container-recipes/issues?q=label%3Alumi-multitorch-u24r72f21m50t213-20261203_155213)
+    - [Test results](https://github.com/lumi-ai-factory/laifs-container-recipes-release-artifacts/blob/main/lumi-multitorch-u24r72f21m50t213-20261203_155213/lumi-multitorch-u24r72f21m50t213-20261203_155213-tests.md)
+    - [Vulnerability scan](https://github.com/lumi-ai-factory/laifs-container-recipes-release-artifacts/blob/main/lumi-multitorch-u24r72f21m50t213-20261203_155213/lumi-multitorch-u24r72f21m50t213-20261203_155213-scan.md) (experimental)
+
+    ## Major updates
+
+    ### PyTorch 2.13.0
+
+    - [PyTorch 2.13.0](https://pytorch.org/blog/pytorch-2-13-release-blog/)
+    - [vLLM v0.30.0](https://github.com/vllm-project/vllm/releases/tag/v0.30.0)
+
+    ## Other changes
+
+    - Ubuntu base image is **[ubuntu:noble-20261120.1](https://hub.docker.com/layers/library/ubuntu/noble-20261120.1/)**
+
+    <PACKAGE-CHANGES>
+
+- name: "lumi-multitorch-u24r72f21m50t213-20261203_155213-post.sh"
+  desc: "Script for performing post-build actions"
+  content: |
+    #!/bin/bash
+
+    # Post-build tasks of the release, run in the build directory after the
+    # images are built. See "Releasing" in recipes/lumi-multitorch/README.md.
+
+    release_notes="lumi-multitorch-u24r72f21m50t213-20261203_155213-release.md"
+    build_dir="$PWD"
+
+    repo_root="$(realpath ../..)"
+    PATH="$repo_root/scripts:$PATH"
+
+    # The previous release: the release tag with the latest build tag before
+    # this build's, also once this release is tagged
+    prev_release_id=$(git -C "$repo_root" tag --list 'lumi-multitorch-*' \
+        | grep -E '^lumi-multitorch-[a-z0-9]+-[0-9]{8}_[0-9]{6}$' \
+        | awk -F- -v build_tag='20261203_155213' '$NF < build_tag { print $NF, $0 }' \
+        | sort | tail -n 1 | cut -d' ' -f2)
+
+    if [ -n "$prev_release_id" ]; then
+        echo "Previous release: $prev_release_id"
+        sed -i "s/<PREVIOUS-RELEASE-ID>/${prev_release_id}/g" "$release_notes"
+    else
+        echo "Warning: no previous release tag found, run 'git fetch --tags'?" >&2
+    fi
+
+    # Package changes of the full image since the previous release, whose SBOM
+    # is in releases/, in place of the <PACKAGE-CHANGES> line
+    prev_sbom="$repo_root/releases/${prev_release_id}/${prev_release_id/#lumi-multitorch-/lumi-multitorch-full-}.json"
+    if ! grep -qx '<PACKAGE-CHANGES>' "$release_notes"; then
+        echo "Skipping package changes: no <PACKAGE-CHANGES> line in $release_notes, already filled in?"
+    elif [ -z "$prev_release_id" ]; then
+        echo "Skipping package changes: no previous release. For the first release, remove the <PACKAGE-CHANGES> line from $release_notes"
+    elif [ ! -f "$prev_sbom" ]; then
+        echo "Skipping package changes: $prev_sbom not found, update releases/ with git pull?"
+    else
+        # j2render finds the template relative to the current directory
+        changes_json="$(mktemp --suffix=.json)"
+        changes_md="$(mktemp)"
+        if package_version_diff.py \
+               "$prev_sbom" lumi-multitorch-full-u24r72f21m50t213-20261203_155213.json > "$changes_json" &&
+           (cd "$repo_root" && j2render \
+               recipes/lumi-multitorch/templates/lumi-multitorch-package-changes.j2 \
+               "$changes_json") > "$changes_md"; then
+            sed -i -e "/^<PACKAGE-CHANGES>\$/{r $changes_md" -e 'd}' "$release_notes"
+            echo "Package changes added to $release_notes"
+        else
+            echo "Error: package changes not added to $release_notes" >&2
+        fi
+        rm -f "$changes_json" "$changes_md"
+    fi
+
+    # Vulnerability scan of the full image, to lumi-multitorch-u24r72f21m50t213-20261203_155213-scan.md, skipped if
+    # it exists so that its notes aren't lost. The reports stay in tmp/scan/;
+    # the release gets only the CycloneDX SBOM.
+    scan_results="lumi-multitorch-u24r72f21m50t213-20261203_155213-scan.md"
+    scan_name="lumi-multitorch-full-u24r72f21m50t213-20261203_155213"
+    scan_dir="$repo_root/tmp/scan/lumi-multitorch-u24r72f21m50t213-20261203_155213"
+    if [ -f "$scan_results" ]; then
+        echo "Skipping vulnerability scan: $scan_results exists, delete it to scan again"
+    elif scan-image full "$build_dir" > /dev/null &&
+         scan-summary \
+             "$scan_dir/$scan_name.grype.json" "$scan_dir/$scan_name.trivy.json" \
+             > "$scan_dir/$scan_name-scan.json" &&
+         cp "$scan_dir/$scan_name.cdx.json" . &&
+         (cd "$repo_root" && j2render \
+             recipes/lumi-multitorch/templates/lumi-multitorch-scan-results.j2 \
+             "$scan_dir/$scan_name-scan.json") > "$scan_results"; then
+        echo "Vulnerability scan written to $scan_results, write the notes on it in place of the <SCAN-NOTES> line"
+    else
+        # Leave no partial file, which would skip the scan on the next run
+        rm -f "$scan_results"
+        echo "Error: vulnerability scan failed, run this script again" >&2
+    fi
+
+    # Image tests, if the site specific settings (.env) are available
+    if [ -f "${LAIFS_ENV_FILE:-$repo_root/.env}" ]; then
+        bash lumi-multitorch-u24r72f21m50t213-20261203_155213-test.sh
+    else
+        echo "Skipping image tests: create .env from .env.example and run lumi-multitorch-u24r72f21m50t213-20261203_155213-test.sh"
+    fi
+
+- name: "lumi-multitorch-u24r72f21m50t213-20261203_155213-test.sh"
+  desc: "Script for running the image tests"
+  content: |
+    #!/bin/bash
+    #
+    # Tests the full image on the test host, run in the build directory by an
+    # account with SSH access to it, read access to the images and write access
+    # to the build directory. See "Releasing" in recipes/lumi-multitorch/README.md.
+
+    # pipefail: fail if the tests fail, not only if tee does
+    set -euo pipefail
+
+    PATH="$(realpath ../..)/scripts:$PATH"
+
+    test-image.sh lumi-multitorch-full-u24r72f21m50t213-20261203_155213.sif lumi-multitorch-u24r72f21m50t213-20261203_155213 | tee lumi-multitorch-u24r72f21m50t213-20261203_155213-tests.md
+
+- name: "lumi-multitorch-u24r72f21m50t213-20261203_155213-push.sh"
+  desc: "Script for pushing the images to the registry, run by the account that built them"
+  content: |
+    #!/bin/bash
+    #
+    # Pushes the images to docker.io, run in the build directory
+    # as the account that built them, after podman login. See "Releasing" in
+    # recipes/lumi-multitorch/README.md.
+
+    set -eu
+
+    # Check that all images are in this account's Podman storage before pushing
+    missing=""
+    podman image exists lumi-multitorch-plus-u24r72f21m50t213:20261203_155213 || missing="$missing lumi-multitorch-plus-u24r72f21m50t213:20261203_155213"
+    podman image exists lumi-multitorch-full-u24r72f21m50t213:20261203_155213 || missing="$missing lumi-multitorch-full-u24r72f21m50t213:20261203_155213"
+    podman image exists lumi-multitorch-torch-u24r72f21m50t213:20261203_155213 || missing="$missing lumi-multitorch-torch-u24r72f21m50t213:20261203_155213"
+    podman image exists lumi-multitorch-mpich-u24r72f21m50t213:20261203_155213 || missing="$missing lumi-multitorch-mpich-u24r72f21m50t213:20261203_155213"
+    podman image exists lumi-multitorch-libfabric-u24r72f21m50t213:20261203_155213 || missing="$missing lumi-multitorch-libfabric-u24r72f21m50t213:20261203_155213"
+    podman image exists lumi-multitorch-rocm-u24r72f21m50t213:20261203_155213 || missing="$missing lumi-multitorch-rocm-u24r72f21m50t213:20261203_155213"
+    if [ -n "$missing" ]; then
+        echo "Error: images not found in this account's Podman storage:$missing" >&2
+        echo "Run this script as the account that built them." >&2
+        exit 1
+    fi
+
+    # Three tags each: the build, the latest of the digest and the latest. Only
+    # the first push uploads the layers.
+    podman push lumi-multitorch-plus-u24r72f21m50t213:20261203_155213 docker://docker.io/lumiaifactory/lumi-multitorch:plus-u24r72f21m50t213-20261203_155213
+    podman push lumi-multitorch-plus-u24r72f21m50t213:20261203_155213 docker://docker.io/lumiaifactory/lumi-multitorch:plus-u24r72f21m50t213
+    podman push lumi-multitorch-plus-u24r72f21m50t213:20261203_155213 docker://docker.io/lumiaifactory/lumi-multitorch:plus
+
+    podman push lumi-multitorch-full-u24r72f21m50t213:20261203_155213 docker://docker.io/lumiaifactory/lumi-multitorch:full-u24r72f21m50t213-20261203_155213
+    podman push lumi-multitorch-full-u24r72f21m50t213:20261203_155213 docker://docker.io/lumiaifactory/lumi-multitorch:full-u24r72f21m50t213
+    podman push lumi-multitorch-full-u24r72f21m50t213:20261203_155213 docker://docker.io/lumiaifactory/lumi-multitorch:full
+
+    podman push lumi-multitorch-torch-u24r72f21m50t213:20261203_155213 docker://docker.io/lumiaifactory/lumi-multitorch:torch-u24r72f21m50t213-20261203_155213
+    podman push lumi-multitorch-torch-u24r72f21m50t213:20261203_155213 docker://docker.io/lumiaifactory/lumi-multitorch:torch-u24r72f21m50t213
+    podman push lumi-multitorch-torch-u24r72f21m50t213:20261203_155213 docker://docker.io/lumiaifactory/lumi-multitorch:torch
+
+    podman push lumi-multitorch-mpich-u24r72f21m50t213:20261203_155213 docker://docker.io/lumiaifactory/lumi-multitorch:mpich-u24r72f21m50t213-20261203_155213
+    podman push lumi-multitorch-mpich-u24r72f21m50t213:20261203_155213 docker://docker.io/lumiaifactory/lumi-multitorch:mpich-u24r72f21m50t213
+    podman push lumi-multitorch-mpich-u24r72f21m50t213:20261203_155213 docker://docker.io/lumiaifactory/lumi-multitorch:mpich
+
+    podman push lumi-multitorch-libfabric-u24r72f21m50t213:20261203_155213 docker://docker.io/lumiaifactory/lumi-multitorch:libfabric-u24r72f21m50t213-20261203_155213
+    podman push lumi-multitorch-libfabric-u24r72f21m50t213:20261203_155213 docker://docker.io/lumiaifactory/lumi-multitorch:libfabric-u24r72f21m50t213
+    podman push lumi-multitorch-libfabric-u24r72f21m50t213:20261203_155213 docker://docker.io/lumiaifactory/lumi-multitorch:libfabric
+
+    podman push lumi-multitorch-rocm-u24r72f21m50t213:20261203_155213 docker://docker.io/lumiaifactory/lumi-multitorch:rocm-u24r72f21m50t213-20261203_155213
+    podman push lumi-multitorch-rocm-u24r72f21m50t213:20261203_155213 docker://docker.io/lumiaifactory/lumi-multitorch:rocm-u24r72f21m50t213
+    podman push lumi-multitorch-rocm-u24r72f21m50t213:20261203_155213 docker://docker.io/lumiaifactory/lumi-multitorch:rocm
+
+    echo "Images pushed. Next, as the admin account: bash lumi-multitorch-u24r72f21m50t213-20261203_155213-release.sh"
+
+- name: "lumi-multitorch-u24r72f21m50t213-20261203_155213-release.sh"
+  desc: "Script for performing image release actions"
+  content: |-
+    #!/bin/bash
+    #
+    # Publishes the release, run in the build directory as the admin account
+    # after the post-build, test and push scripts. See "Releasing" in
+    # recipes/lumi-multitorch/README.md.
+
+    set -eu
+
+    repo_root="$(realpath ../..)"
+
+    # Site specific settings, see .env.example
+    env_file="${LAIFS_ENV_FILE:-$repo_root/.env}"
+    if [ ! -f "$env_file" ]; then
+        echo "Error: $env_file not found, create it from .env.example" >&2
+        exit 1
+    fi
+    source "$env_file"
+    : "${SSH_USER:?is not set in $env_file}" "${SSH_HOST:?is not set in $env_file}"
+
+    # Check the work of the post-build script and the notes on the scan
+    if grep -q '<PREVIOUS-RELEASE-ID>' lumi-multitorch-u24r72f21m50t213-20261203_155213-release.md; then
+        echo "Error: previous release not filled in lumi-multitorch-u24r72f21m50t213-20261203_155213-release.md, run git fetch --tags and lumi-multitorch-u24r72f21m50t213-20261203_155213-post.sh" >&2
+        exit 1
+    fi
+    if grep -qx '<PACKAGE-CHANGES>' lumi-multitorch-u24r72f21m50t213-20261203_155213-release.md; then
+        echo "Error: package changes not filled in lumi-multitorch-u24r72f21m50t213-20261203_155213-release.md, run git -C $repo_root/releases pull and lumi-multitorch-u24r72f21m50t213-20261203_155213-post.sh" >&2
+        echo "For the first release of the recipe, remove the <PACKAGE-CHANGES> line." >&2
+        exit 1
+    fi
+    if [ ! -f lumi-multitorch-u24r72f21m50t213-20261203_155213-scan.md ]; then
+        echo "Error: vulnerability scan lumi-multitorch-u24r72f21m50t213-20261203_155213-scan.md not found, run lumi-multitorch-u24r72f21m50t213-20261203_155213-post.sh" >&2
+        exit 1
+    fi
+    if grep -qx '<SCAN-NOTES>' lumi-multitorch-u24r72f21m50t213-20261203_155213-scan.md; then
+        echo "Error: write the notes on the vulnerability scan in lumi-multitorch-u24r72f21m50t213-20261203_155213-scan.md in place of the <SCAN-NOTES> line" >&2
+        exit 1
+    fi
+
+    # Warn about a scan more than 3 days old, and ask in a terminal. The date is
+    # from "scanned on <date>" of templates/lumi-multitorch-scan-results.j2.
+    scanned=$(grep -oE 'scanned on [0-9]{4}-[0-9]{2}-[0-9]{2}' lumi-multitorch-u24r72f21m50t213-20261203_155213-scan.md | head -n 1 | cut -d' ' -f3)
+    if [ -n "$scanned" ]; then
+        age=$(( ($(date +%s) - $(date -d "$scanned" +%s)) / 86400 ))
+        if [ "$age" -gt 3 ]; then
+            echo "Warning: the vulnerability scan lumi-multitorch-u24r72f21m50t213-20261203_155213-scan.md is from $scanned, $age days ago." >&2
+            echo "To scan again, delete lumi-multitorch-u24r72f21m50t213-20261203_155213-scan.md and run lumi-multitorch-u24r72f21m50t213-20261203_155213-post.sh." >&2
+            if [ -t 0 ]; then
+                read -r -p "Publish the old scan anyway? [y/N] " answer
+                [[ $answer == [yY]* ]] || exit 1
+            fi
+        fi
+    fi
+
+    # Check that every image is on Docker Hub by its exact build tag
+    missing=""
+    curl -fsS -o /dev/null "https://hub.docker.com/v2/repositories/lumiaifactory/lumi-multitorch/tags/plus-u24r72f21m50t213-20261203_155213" || missing="$missing plus-u24r72f21m50t213-20261203_155213"
+    curl -fsS -o /dev/null "https://hub.docker.com/v2/repositories/lumiaifactory/lumi-multitorch/tags/full-u24r72f21m50t213-20261203_155213" || missing="$missing full-u24r72f21m50t213-20261203_155213"
+    curl -fsS -o /dev/null "https://hub.docker.com/v2/repositories/lumiaifactory/lumi-multitorch/tags/torch-u24r72f21m50t213-20261203_155213" || missing="$missing torch-u24r72f21m50t213-20261203_155213"
+    curl -fsS -o /dev/null "https://hub.docker.com/v2/repositories/lumiaifactory/lumi-multitorch/tags/mpich-u24r72f21m50t213-20261203_155213" || missing="$missing mpich-u24r72f21m50t213-20261203_155213"
+    curl -fsS -o /dev/null "https://hub.docker.com/v2/repositories/lumiaifactory/lumi-multitorch/tags/libfabric-u24r72f21m50t213-20261203_155213" || missing="$missing libfabric-u24r72f21m50t213-20261203_155213"
+    curl -fsS -o /dev/null "https://hub.docker.com/v2/repositories/lumiaifactory/lumi-multitorch/tags/rocm-u24r72f21m50t213-20261203_155213" || missing="$missing rocm-u24r72f21m50t213-20261203_155213"
+    if [ -n "$missing" ]; then
+        echo "Error: not on Docker Hub (lumiaifactory/lumi-multitorch):$missing" >&2
+        echo "Push the images first with lumi-multitorch-u24r72f21m50t213-20261203_155213-push.sh, as the account that built them." >&2
+        exit 1
+    fi
+
+    # Checksums of the published files, without the checksum file itself and
+    # the unpublished OCI archives (.tar) and scripts (.sh)
+    sha256sum $(ls lumi-multitorch* | grep -v -E '\.(sha256|tar|sh)$') > lumi-multitorch-u24r72f21m50t213-20261203_155213.sha256
+
+    # Upload SIF images and release artifacts to LUMI
+    rsync -avh --partial --info=progress2 --exclude='*.tar' --exclude '*.sh' \
+        --chown=:appl_laifs \
+        --chmod=D2775,Fug=rw,Fo+r,Fo-w \
+        ../lumi-multitorch-u24r72f21m50t213-20261203_155213 "${SSH_USER}@${SSH_HOST}:/appl/local/laifs/containers/"
+
+    # GitHub release, from the repository root so that gh targets this
+    # repository
+    cd "$repo_root"
+    tar -C builds/ --exclude='*.tar' --exclude '*.tgz' --exclude='*.sif' -czf builds/lumi-multitorch-u24r72f21m50t213-20261203_155213-release.tgz lumi-multitorch-u24r72f21m50t213-20261203_155213
+    gh label create --repo https://github.com/lumi-ai-factory/laifs-container-recipes lumi-multitorch-u24r72f21m50t213-20261203_155213
+    gh release create lumi-multitorch-u24r72f21m50t213-20261203_155213 --verify-tag --notes-file builds/lumi-multitorch-u24r72f21m50t213-20261203_155213/lumi-multitorch-u24r72f21m50t213-20261203_155213-release.md --title lumi-multitorch-u24r72f21m50t213-20261203_155213 builds/lumi-multitorch-u24r72f21m50t213-20261203_155213-release.tgz
+
+    # Commit the text artifacts to releases/, the clone of
+    # laifs-container-recipes-release-artifacts, excluding what its .gitignore does
+    if [ -d releases/.git ]; then
+        rsync -a --exclude='*.sh' --exclude='*.sif' --exclude='*.tar' --exclude='*.tgz' builds/lumi-multitorch-u24r72f21m50t213-20261203_155213 releases/
+        git -C releases add lumi-multitorch-u24r72f21m50t213-20261203_155213
+        git -C releases commit -m "Add release lumi-multitorch-u24r72f21m50t213-20261203_155213"
+        echo "Release artifacts committed in releases/, push them with: git -C releases push"
+    else
+        echo "Warning: releases/ is not a clone of laifs-container-recipes-release-artifacts, artifacts not copied" >&2
+    fi
+- name: lumi-multitorch-u24r72f21m50t213-20261203_155213.md
+  content: |
+    # LUMI AI Factory Container Image Collection lumi-multitorch-u24r72f21m50t213 release 20261203_155213
+
+    **Release Links:**
+    - [GitHub Release](https://github.com/lumi-ai-factory/laifs-container-recipes/releases/tag/lumi-multitorch-u24r72f21m50t213-20261203_155213)
+    - [Known Issues](https://github.com/lumi-ai-factory/laifs-container-recipes/issues?q=label%3Alumi-multitorch-u24r72f21m50t213-20261203_155213)
+    - [Test Results](https://github.com/lumi-ai-factory/laifs-container-recipes-release-artifacts/blob/main/lumi-multitorch-u24r72f21m50t213-20261203_155213/lumi-multitorch-u24r72f21m50t213-20261203_155213-tests.md)
+    - [Vulnerability Scan](https://github.com/lumi-ai-factory/laifs-container-recipes-release-artifacts/blob/main/lumi-multitorch-u24r72f21m50t213-20261203_155213/lumi-multitorch-u24r72f21m50t213-20261203_155213-scan.md) (experimental)
+
+    **Related Links:**
+    - [LUMI AI Factory](https://lumi-ai-factory.eu/)
+    - [LUMI Supercomputer](https://lumi-supercomputer.eu/)
+    - [GitHub Repository](https://github.com/lumi-ai-factory/laifs-container-recipes)
+    - [GitHub Releases](https://github.com/lumi-ai-factory/laifs-container-recipes/releases)
+    - [Docker Hub](https://hub.docker.com/u/lumiaifactory)
+
+    ## Overview
+
+    GPU-enabled and MPI-capable PyTorch container images for the LUMI
+    supercomputer, developed by the LUMI AI Factory. The images are built from
+    public recipes, and all build artifacts are public: the recipe, the
+    Containerfiles, the build logs and the images themselves. They are available
+    as SIF images on LUMI and as OCI images on
+    [Docker Hub](https://hub.docker.com/r/lumiaifactory/lumi-multitorch).
+
+    ### Using the images
+
+    On LUMI, the SIF images of this release are in `/appl/local/laifs/containers/lumi-multitorch-u24r72f21m50t213-20261203_155213`.
+
+    Example:
+      ```
+      uan:~> srun --gpus-per-task=2 <other srun args> singularity \
+        run <singularity args> <path to sif image> \
+          python -c 'import torch; print("num gpus:", torch.cuda.device_count())'
+      [...]
+      num gpus: 2
+      ```
+
+    On Docker Hub, the images are in the repository
+    `docker.io/lumiaifactory/lumi-multitorch`, with these tags:
+
+    | Image | This build | Latest build of this digest | Latest build |
+    |---|---|---|---|
+    | rocm | [`rocm-u24r72f21m50t213-20261203_155213`](https://hub.docker.com/r/lumiaifactory/lumi-multitorch/tags?name=rocm-u24r72f21m50t213-20261203_155213) | `rocm-u24r72f21m50t213` | `rocm` |
+    | libfabric | [`libfabric-u24r72f21m50t213-20261203_155213`](https://hub.docker.com/r/lumiaifactory/lumi-multitorch/tags?name=libfabric-u24r72f21m50t213-20261203_155213) | `libfabric-u24r72f21m50t213` | `libfabric` |
+    | mpich | [`mpich-u24r72f21m50t213-20261203_155213`](https://hub.docker.com/r/lumiaifactory/lumi-multitorch/tags?name=mpich-u24r72f21m50t213-20261203_155213) | `mpich-u24r72f21m50t213` | `mpich` |
+    | torch | [`torch-u24r72f21m50t213-20261203_155213`](https://hub.docker.com/r/lumiaifactory/lumi-multitorch/tags?name=torch-u24r72f21m50t213-20261203_155213) | `torch-u24r72f21m50t213` | `torch` |
+    | full | [`full-u24r72f21m50t213-20261203_155213`](https://hub.docker.com/r/lumiaifactory/lumi-multitorch/tags?name=full-u24r72f21m50t213-20261203_155213) | `full-u24r72f21m50t213` | `full` |
+    | plus | [`plus-u24r72f21m50t213-20261203_155213`](https://hub.docker.com/r/lumiaifactory/lumi-multitorch/tags?name=plus-u24r72f21m50t213-20261203_155213) | `plus-u24r72f21m50t213` | `plus` |
+
+    For example: `docker pull lumiaifactory/lumi-multitorch:full-u24r72f21m50t213-20261203_155213`
+
+    ### Images
+
+    The release has six images, each built on the previous one. Their full
+    names are `lumi-multitorch-<image>-u24r72f21m50t213-20261203_155213`.
+
+    | Image | Builds on | Adds |
+    |---|---|---|
+    | rocm | Ubuntu 24.04 LTS | ROCm 7.2.4 |
+    | libfabric | rocm | libfabric 2.1 |
+    | mpich | libfabric | MPICH 5.0.2 with GPU support |
+    | torch | mpich | PyTorch 2.13.0 |
+    | full | torch | A selection of AI and ML libraries, see [Key software](#key-software) |
+    | plus | full | Experimental software, not for production use: candidates for future releases and software with breaking dependencies |
+
+    ### Key software
+
+    The full image includes these key software components:
+      - Ubuntu 24.04 LTS (from https://hub.docker.com/layers/library/ubuntu/noble-20261120.1)
+      - AMD ROCm 7.2.4 (from https://repo.radeon.com/rocm)
+      - Cassini headers 12.0.1 (from https://github.com/HewlettPackard/shs-cassini-headers release tgz for 12.0.1)
+      - CXI headers 1.0.0-SHS12.0.2 (from https://github.com/HewlettPackard/shs-cxi-driver commit 27f7be5)
+      - libcxi 1.0.2-SHS12.0.2 (from https://github.com/HewlettPackard/shs-libcxi commit 30fa2dd)
+      - Libfabric 2.1 (from https://github.com/ofiwg/libfabric commit 78d6e03)
+      - xpmem 0.2 (from https://github.com/hpc/xpmem commit 3bcab55)
+      - AWS-OFI-NCCL 1.23.0 (from https://github.com/aws/aws-ofi-nccl commit ad3a3c2)
+      - MPICH 5.0.2 (from http://www.mpich.org/static/downloads release tgz for 5.0.2)
+      - OSU Micro-Benchmarks 7.5.3 (from https://mvapich.cse.ohio-state.edu/download/mvapich release tgz for 7.5.3)
+      - RCCL Tests (from https://github.com/ROCm/rocm-systems commit 485afdf)
+      - PyTorch 2.13.0 (from https://github.com/pytorch/pytorch tag v2.13.0)
+      - Triton 3.7.1 (PyTorch's ROCm build, pip package triton-rocm, from https://download.pytorch.org/whl/rocm7.2/)
+      - TorchAudio 2.11.0 (PyTorch's ROCm build, from https://download.pytorch.org/whl/rocm7.2/)
+      - TorchCodec 0.17.0 (PyTorch's CPU build, from https://download.pytorch.org/whl/cpu/)
+      - TorchVision 0.28.0 (PyTorch's ROCm build, from https://download.pytorch.org/whl/rocm7.2/)
+      - Apex (from https://github.com/ROCm/apex commit 86db3b2)
+      - Causal Conv1D (from https://github.com/Dao-AILab/causal-conv1d commit cd81f04)
+      - DeepSpeed 0.20.2 (with locally built ops addons)
+      - Flash Attention (from https://github.com/ROCm/flash-attention commit b664ea0)
+      - Megatron LM (experimental) (from https://github.com/ROCm/Megatron-LM commit 9784f40)
+      - vLLM v0.30.0 (from https://github.com/vllm-project/vllm commit ced6857)
+      - xFormers (from https://github.com/facebookresearch/xformers commit 03b91d7)
+
+    And these packages from PyPI:
+      - accelerate
+      - bitsandbytes
+      - datasets
+      - evaluate
+      - h5py
+      - huggingface-hub
+      - jupyter
+      - kernels
+      - lightning
+      - marimo
+      - matplotlib
+      - mlflow
+      - mpi4py
+      - numba
+      - pandas
+      - peft
+      - scipy
+      - sentence-transformers
+      - sentencepiece
+      - tensorboard
+      - trl
+      - ultralytics-opencv-headless
+      - flask-restful
+      - nltk
+      - omegaconf
+      - tensorstore
+      - wandb
+
+    The SBOM of each image (`<image>.json`, see below) has the full list of Ubuntu and
+    Python packages with their versions.
+
+    ### Release identifier
+
+    The release identifier `lumi-multitorch-u24r72f21m50t213-20261203_155213` consists of:
+
+    | Part | Meaning |
+    |---|---|
+    | `lumi` | Target system: LUMI |
+    | `multitorch` | Image type: multipurpose PyTorch images |
+    | `u24r72f21m50t213` | Software digest of the major software versions, made of the next five parts |
+    | `u24` | Ubuntu 24.04 LTS |
+    | `r72` | ROCm 7.2.4 |
+    | `f21` | libfabric 2.1 |
+    | `m50` | MPICH 5.0.2 |
+    | `t213` | PyTorch 2.13.0 |
+    | `20261203_155213` | Build time stamp |
+
+    ### Files in this release
+
+    The GitHub release and the release directory on LUMI have these files,
+    where `<image>` is the full name of an image:
+
+    | File | Content |
+    |---|---|
+    | `lumi-multitorch-u24r72f21m50t213-20261203_155213.md` | This README |
+    | `lumi-multitorch-u24r72f21m50t213-20261203_155213-release.md` | Release notes, with the package changes of the full image since the previous release |
+    | `lumi-multitorch-u24r72f21m50t213-20261203_155213.yaml` | Recipe: the build steps, software versions, Containerfiles and documentation, everything needed to rebuild the release |
+    | `lumi-multitorch-u24r72f21m50t213-20261203_155213.log` | Log of the whole build, with the commit the images were built from |
+    | `lumi-multitorch-u24r72f21m50t213-20261203_155213-tests.md` | Test results of the full image |
+    | `lumi-multitorch-u24r72f21m50t213-20261203_155213-scan.md` | Known critical and high vulnerabilities of the full image (experimental) |
+    | `lumi-multitorch-u24r72f21m50t213-20261203_155213.sha256` | SHA256 checksums of the files |
+    | `<image>.md` | README of the image, also in the next sections of this file |
+    | `<image>.json` | SBOM: all Ubuntu and Python packages of the image, with their versions |
+    | `<image>.cdx.json` | SBOM in CycloneDX format, for vulnerability scanners, of the full image only (experimental) |
+    | `<image>.Containerfile` | Containerfile of the image, also in the recipe |
+    | `<image>.log` | Build log of the image |
+    | `<image>.sif` | SIF image, on LUMI only |
+
+    ### How the images are built
+
+    All software in the images is installed as Ubuntu or Python packages, so
+    that the Ubuntu and Python package managers know about all of it. Packages
+    come from the Ubuntu repositories, from PyPI, from upstream repositories
+    (such as AMD's ROCm repository and the PyTorch project's repository), or
+    are built during the image build and installed as packages.
+
+    The images support only the GPU architecture of LUMI's GPUs,
+    gfx90a (AMD Instinct MI250X). To keep them smaller, some
+    files that only work on other GPUs are left out of the installed packages.
+    The Containerfiles show which files.
+
+
+    ## Included Images
+
+    The next sections describe each included image in detail. For
+    convenience, this documentation is also available separately for
+    each image in the per image Markdown (`.md`) files.
+
+    ### Image lumi-multitorch-rocm-u24r72f21m50t213-20261203_155213
+
+    **Overview**<br>
+    This is a base image building on Ubuntu 24.04 LTS upstream image
+    with ROCm software from AMD's official Ubuntu repositories installed on top of
+    it. The image also adds a few commonly used extra Ubuntu packages and enables
+    man pages.
+
+    **Details**<br>
+    Ubuntu base image: ubuntu:noble-20261120.1<br>
+    AMD ROCm repository: https://repo.radeon.com/rocm<br>
+    AMD ROCm release: 7.2.4<br>
+    ROCm and its dependency Ubuntu packages:
+      - libdrm-amdgpu-dev
+      - rocm-dev
+      - rocm-libs
+      - rocprofiler-compute
+      - rocprofiler-systems
+
+    Additional Ubuntu packages:
+      - build-essential
+      - ca-certificates
+      - cmake
+      - curl
+      - file
+      - git
+      - gnupg
+      - jq
+      - kmod
+      - less
+      - libdw1t64
+      - libnuma-dev
+      - libtcmalloc-minimal4
+      - lsof
+      - nano
+      - neovim
+      - pkgconf
+      - python3-dev
+      - python3-packaging
+      - python3-pip
+      - python3-venv
+      - screen
+      - tmux
+      - unzip
+      - wget
+      - yq
+      - zstd
+
+
+    ### Image lumi-multitorch-libfabric-u24r72f21m50t213-20261203_155213
+
+    **Overview**<br>
+    This image builds on top of its base image by adding locally built Ubuntu
+    packages to enable xpmem as well as libfabric functionality for HPE's Slingshot
+    interconnect. It serves as a starting point for adding MPI capability to images
+    built on top of it and can be a useful foundation for creating images with
+    custom MPI stacks.
+
+    **Details**<br>
+    Base image: lumi-multitorch-rocm-u24r72f21m50t213-20261203_155213<br>
+    Components:
+      - Cassini headers 12.0.1 (from https://github.com/HewlettPackard/shs-cassini-headers release tgz for 12.0.1)
+      - CXI headers 1.0.0-SHS12.0.2 (from https://github.com/HewlettPackard/shs-cxi-driver commit 27f7be5)
+      - libcxi 1.0.2-SHS12.0.2 (from https://github.com/HewlettPackard/shs-libcxi commit 30fa2dd)
+      - Libfabric 2.1 (from https://github.com/ofiwg/libfabric commit 78d6e03)
+      - xpmem 0.2 (from https://github.com/hpc/xpmem commit 3bcab55)
+
+
+    ### Image lumi-multitorch-mpich-u24r72f21m50t213-20261203_155213
+
+    **Overview**<br>
+    This image builds on top of its base image by adding an MPI library with GPU
+    support, based on an MPICH build. It also includes the AWS-OFI-NCCL plugin to
+    enable RCCL communication over the interconnect network using libfabric. The
+    rccl-tests and OSU micro-benchmarks suite are included for performance and
+    functionality validation.
+
+    **Details**<br>
+    Base image: lumi-multitorch-libfabric-u24r72f21m50t213-20261203_155213<br>
+    MPI implementation: MPICH 5.0.2<br>
+    Components:
+      - AWS-OFI-NCCL 1.23.0 (from https://github.com/aws/aws-ofi-nccl commit ad3a3c2)
+      - MPICH 5.0.2 (from http://www.mpich.org/static/downloads release tgz for 5.0.2)
+      - OSU Micro-Benchmarks 7.5.3 (from https://mvapich.cse.ohio-state.edu/download/mvapich release tgz for 7.5.3)
+      - RCCL Tests (from https://github.com/ROCm/rocm-systems commit 485afdf)
+
+
+    ### Image lumi-multitorch-torch-u24r72f21m50t213-20261203_155213
+
+    **Overview**<br>
+    This image builds on top of its base image by adding PyTorch for AMD GPUs and
+    ROCm, along with few related packages from PyTorch's upstream repositories.
+
+    **Details**<br>
+    Base image: lumi-multitorch-mpich-u24r72f21m50t213-20261203_155213<br>
+    PyTorch version: 2.13.0+rocm7.2<br>
+    PyTorch packages and sources:
+      - PyTorch 2.13.0 (from https://github.com/pytorch/pytorch tag v2.13.0)
+      - Triton 3.7.1 (PyTorch's ROCm build, pip package triton-rocm, from https://download.pytorch.org/whl/rocm7.2/)
+      - TorchAudio 2.11.0 (PyTorch's ROCm build, from https://download.pytorch.org/whl/rocm7.2/)
+      - TorchCodec 0.17.0 (PyTorch's CPU build, from https://download.pytorch.org/whl/cpu/)
+      - TorchVision 0.28.0 (PyTorch's ROCm build, from https://download.pytorch.org/whl/rocm7.2/)
+
+
+    ### Image lumi-multitorch-full-u24r72f21m50t213-20261203_155213
+
+    **Overview**<br>
+    This is a multipurpose ML/AI image that builds on its base image by adding a
+    comprehensive selection of tools and libraries for machine learning and AI
+    workloads. The image is optimized to run on LUMI but should also work on other
+    systems with MI250x GPUs and Slingshot interconnect.
+
+    **Details**<br>
+    Base image: lumi-multitorch-torch-u24r72f21m50t213-20261203_155213<br>
+    GPU architectures: gfx90a<br>
+    Components:
+      - Apex (from https://github.com/ROCm/apex commit 86db3b2)
+      - Causal Conv1D (from https://github.com/Dao-AILab/causal-conv1d commit cd81f04)
+      - DeepSpeed 0.20.2 (with locally built ops addons)
+      - Flash Attention (from https://github.com/ROCm/flash-attention commit b664ea0)
+      - Megatron LM (experimental) (from https://github.com/ROCm/Megatron-LM commit 9784f40)
+      - vLLM v0.30.0 (from https://github.com/vllm-project/vllm commit ced6857)
+      - xFormers (from https://github.com/facebookresearch/xformers commit 03b91d7)
+
+    Additional Python packages from PyPI:
+      - accelerate
+      - bitsandbytes
+      - datasets
+      - evaluate
+      - h5py
+      - huggingface-hub
+      - jupyter
+      - kernels
+      - lightning
+      - marimo
+      - matplotlib
+      - mlflow
+      - mpi4py
+      - numba
+      - pandas
+      - peft
+      - scipy
+      - sentence-transformers
+      - sentencepiece
+      - tensorboard
+      - trl
+      - ultralytics-opencv-headless
+      - flask-restful
+      - nltk
+      - omegaconf
+      - tensorstore
+      - wandb
+
+
+    ### Image lumi-multitorch-plus-u24r72f21m50t213-20261203_155213
+
+    **Overview**<br>
+    This experimental image builds on the full image by adding various additional
+    ML/AI libraries for testing purposes. It serves as a technology preview for
+    evaluating potential future additions to the full image and as a home for some
+    software components that are more difficult to maintain long term. The included
+    additional software may be removed without warning in minor image releases, and
+    the image is not intended for long-term use. To satisfy dependencies, some
+    libraries of the full image may be also downgraded in this image.
+
+    **Details**<br>
+    Base image: lumi-multitorch-full-u24r72f21m50t213-20261203_155213<br>
+    GPU architectures: gfx90a<br>
+    Components:
+      - Transformer Engine (from https://github.com/ROCm/TransformerEngine commit 5035366)
+      - Ray (pip package ray[default,train,tune])
+

@@ -1,0 +1,530 @@
+ARG BASE_IMAGE=lumi-multitorch-torch-u24r72f21m50t213
+ARG BASE_IMAGE_TAG=20261203_155213
+
+# Stages:
+# - base: Ubuntu packages and the ROCm version file, shared by all stages
+# - builder: build tools and settings for compiling the packages
+# - each individual stage builds the wheel of one package into /wheels
+# - the final stage installs the Python packages and the built wheels on base
+#
+# Each package stage only declares the ARGs of its own package, so changing
+# e.g. the vLLM commit only rebuilds the vllm stage and the final install.
+# The build stages and their settings are not part of the final image.
+
+#
+# Base for the builder stages and the final image
+#
+FROM $BASE_IMAGE:$BASE_IMAGE_TAG AS base
+
+ARG FULL_APT_PACKAGES="libaio-dev libaio1t64 ffmpeg apt-transport-https ca-certificates libfmt-dev libmsgpack-dev libsqlite3-dev libsuitesparse-dev sqlite3"
+
+RUN set -ue; \
+  #
+  # Recreate the ROCm version file if it's missing: the ROCm multi-arch
+  # packages (7.14) don't ship it, unlike rocm-core in ROCm 7.2. apex and
+  # DeepSpeed read the ROCm version from it, and otherwise try to parse it
+  # from the PyTorch version string, which fails.
+  #
+  if [ ! -s /opt/rocm/.info/version ]; then \
+    mkdir -p /opt/rocm/.info; \
+    awk '/^#define ROCM_VERSION_(MAJOR|MINOR|PATCH) /{v=v (v?".":"") $3} END{print v}' \
+      /opt/rocm/include/rocm-core/rocm_version.h > /opt/rocm/.info/version; \
+  fi; \
+  test -s /opt/rocm/.info/version; \
+  #
+  apt-get update && \
+  apt-get -y --no-install-recommends install ${FULL_APT_PACKAGES} && \
+  rm -rf /var/lib/apt/lists/*
+
+#
+# Build environment shared by the package stages
+#
+FROM base AS builder
+
+ARG BUILD_PIP_PACKAGES="pybind11 setuptools_rust setuptools_scm"
+ARG FULL_GPU_ARCH=gfx90a
+ARG FULL_MAX_JOBS=
+
+# Settings for the package builds. As ENV of a build stage, they apply to
+# the stages built on this one but are not part of the final image.
+#
+# Target GPU architecture, and the number of parallel compile jobs. An empty
+# MAX_JOBS means one per CPU core, see the package builds.
+ENV GPU_ARCH=${FULL_GPU_ARCH}
+ENV MAX_JOBS=${FULL_MAX_JOBS}
+#
+# Cache compiler output in the full-ccache cache mount, which persists
+# between builds. PyTorch's extension builder runs the HIP compiler given in
+# PYTORCH_NVCC, and vLLM uses ccache whenever installed.
+#
+# The HIP compiler flags are given in PYTORCH_NVCC, so that they are on
+# the compile command lines. ccache doesn't see flags given in the
+# environment (HIPCC_COMPILE_FLAGS_APPEND), so it would reuse output, warnings
+# included, from compiles without them. The flags silence Clang warnings that
+# xformers turns into errors with -Werror:
+# - deprecated-attributes: HIP attributes on deduction guides in Composable
+#   Kernel headers (flash-attention, xformers)
+# - c++20-extensions: C++20 bit-field initializers in PyTorch 2.13 headers,
+#   which xformers compiles with -std=c++17
+ENV CCACHE_DIR=/root/.cache/ccache
+ENV CCACHE_MAXSIZE=20G
+ENV PYTORCH_NVCC="ccache /opt/rocm/bin/hipcc -Wno-deprecated-attributes -Wno-c++20-extensions"
+#
+ENV SRC_DIR=/opt/src
+
+RUN set -ue; \
+  #
+  mkdir ${SRC_DIR} /wheels; \
+  #
+  # Some HIP builds detect the GPU with amdgpu-arch and complain that "system
+  # GPU detection was unsuccessful" when the build host has no GPU, even with
+  # the GPU architecture options set. Make amdgpu-arch report the target GPU
+  # architecture. This is only in the builder stages, not in the final image.
+  #
+  mv /opt/rocm/lib/llvm/bin/amdgpu-arch /opt/rocm/lib/llvm/bin/amdgpu-arch.really; \
+  printf "#!/bin/bash\necho ${GPU_ARCH}\n" > /opt/rocm/lib/llvm/bin/amdgpu-arch; \
+  chmod a+rx /opt/rocm/lib/llvm/bin/amdgpu-arch; \
+  #
+  pip install --upgrade-strategy=only-if-needed ${BUILD_PIP_PACKAGES}
+
+#
+# Build Flash Attention
+#
+FROM builder AS flash-attention
+
+ARG FLASH_ATTENTION_COMMIT=b664ea0
+ARG FLASH_ATTENTION_REPO=https://github.com/ROCm/flash-attention
+
+RUN --mount=type=secret,id=github-netrc,target=/root/.netrc,mode=0600 \
+    --mount=type=cache,id=full-ccache,target=/root/.cache/ccache \
+  #
+  set -ue; \
+  export MAX_JOBS="${MAX_JOBS:-$(nproc)}"; \
+  #
+  git clone $FLASH_ATTENTION_REPO ${SRC_DIR}/flash-attention; \
+  cd ${SRC_DIR}/flash-attention; \
+  git checkout $FLASH_ATTENTION_COMMIT; \
+  #
+  export FLASH_ATTN_LOCAL_VERSION="lumi.aif.${GPU_ARCH}.${FLASH_ATTENTION_COMMIT}"; \
+  # Build from source, without looking for a prebuilt wheel ("TRUE" is the only
+  # value flash-attention accepts)
+  export FLASH_ATTENTION_FORCE_BUILD=TRUE; \
+  #
+  BUILD_TARGET=rocm GPU_ARCHS=$GPU_ARCH \
+    python -m pip wheel --no-build-isolation --no-deps -v -w /wheels .; \
+  test $(find /wheels -name '*.whl' | wc -l) = 1; \
+  #
+  cd .. && rm -rf ${SRC_DIR}/flash-attention
+
+#
+# Build causal-conv1d
+#
+FROM builder AS causal-conv1d
+
+ARG CAUSAL_CONV1D_COMMIT=cd81f04
+ARG CAUSAL_CONV1D_REPO=https://github.com/Dao-AILab/causal-conv1d
+
+RUN --mount=type=secret,id=github-netrc,target=/root/.netrc,mode=0600 \
+    --mount=type=cache,id=full-ccache,target=/root/.cache/ccache \
+  #
+  set -ue; \
+  export MAX_JOBS="${MAX_JOBS:-$(nproc)}"; \
+  #
+  git clone $CAUSAL_CONV1D_REPO ${SRC_DIR}/causal-conv1d; \
+  cd ${SRC_DIR}/causal-conv1d; \
+  git checkout $CAUSAL_CONV1D_COMMIT; \
+  #
+  export PYTORCH_ROCM_ARCH_OVERRIDE="${GPU_ARCH}"; \
+  export HIP_ARCHITECTURES="${GPU_ARCH}"; \
+  export CAUSAL_CONV1D_LOCAL_VERSION="lumi.aif.${GPU_ARCH}.${CAUSAL_CONV1D_COMMIT}"; \
+  # Build from source, without looking for a prebuilt wheel ("TRUE" is the only
+  # value causal-conv1d accepts)
+  export CAUSAL_CONV1D_FORCE_BUILD=TRUE; \
+  #
+  pip wheel --no-deps --no-build-isolation -v -w /wheels .; \
+  test $(find /wheels -name '*.whl' | wc -l) = 1; \
+  #
+  cd .. && rm -rf ${SRC_DIR}/causal-conv1d
+
+#
+# Build xFormers
+#
+FROM builder AS xformers
+
+ARG XFORMERS_COMMIT=03b91d7
+ARG XFORMERS_REPO=https://github.com/facebookresearch/xformers
+
+RUN --mount=type=secret,id=github-netrc,target=/root/.netrc,mode=0600 \
+    --mount=type=cache,id=full-ccache,target=/root/.cache/ccache \
+  #
+  set -ue; \
+  export MAX_JOBS="${MAX_JOBS:-$(nproc)}"; \
+  #
+  git clone $XFORMERS_REPO ${SRC_DIR}/xformers; \
+  cd ${SRC_DIR}/xformers; \
+  git checkout $XFORMERS_COMMIT; \
+  git submodule update --init --recursive; \
+  #
+  export XFORMERS_CK_FLASH_ATTN=1; \
+  export HIP_ARCHITECTURES="${GPU_ARCH}"; \
+  #
+  # BUILD_VERSION replaces the version xformers would otherwise build from
+  # version.txt and a +<commit>.d<date> suffix.
+  export BUILD_VERSION="$(cat version.txt)+lumi.aif.${GPU_ARCH}.${XFORMERS_COMMIT}"; \
+  #
+  pip wheel --no-deps --no-build-isolation -v -w /wheels .; \
+  test $(find /wheels -name '*.whl' | wc -l) = 1; \
+  #
+  cd .. && rm -rf ${SRC_DIR}/xformers
+
+#
+# Build Apex
+#
+FROM builder AS apex
+
+ARG APEX_COMMIT=86db3b2
+ARG APEX_REPO=https://github.com/ROCm/apex
+
+RUN --mount=type=secret,id=github-netrc,target=/root/.netrc,mode=0600 \
+    --mount=type=cache,id=full-ccache,target=/root/.cache/ccache \
+  #
+  set -ue; \
+  export MAX_JOBS="${MAX_JOBS:-$(nproc)}"; \
+  #
+  git clone "${APEX_REPO}" ${SRC_DIR}/apex; \
+  cd ${SRC_DIR}/apex; \
+  git checkout "${APEX_COMMIT}"; \
+  #
+  export PYTORCH_ROCM_ARCH="${GPU_ARCH}"; \
+  #
+  # Silence the most frequent harmless warnings: ignored hipError_t return
+  # values, loops the compiler can't unroll and the missing parentheses in
+  # "flag_vec4 = element_count & 3 == 0", a variable that is never used, in
+  # apex's HIP code (hipcc), the C++20 bit-field initializers in PyTorch 2.13
+  # headers (CFLAGS), and deprecated PyTorch APIs used by apex (both).
+  # CFLAGS replaces Python's default flags, so it repeats -DNDEBUG from them,
+  # which leaves out the assert() checks of the C++ code.
+  export PYTORCH_NVCC="${PYTORCH_NVCC} -Wno-unused-value -Wno-pass-failed -Wno-parentheses -Wno-deprecated-declarations"; \
+  export CFLAGS="-DNDEBUG -Wno-c++20-extensions -Wno-deprecated-declarations"; \
+  #
+  # Version the wheel as <apex version>+lumi.aif.<GPU arch>.<commit>.
+  # BUILD_VERSION replaces the version apex would read from version.txt.
+  export BUILD_VERSION="$(cat version.txt)+lumi.aif.${GPU_ARCH}.${APEX_COMMIT}"; \
+  #
+  APEX_BUILD_CPP_OPS=1 APEX_BUILD_CUDA_OPS=1 \
+    pip wheel --no-deps --no-build-isolation -v -w /wheels .; \
+  test $(find /wheels -name '*.whl' | wc -l) = 1; \
+  #
+  cd .. && rm -rf ${SRC_DIR}/apex
+
+#
+# Build vLLM
+#
+FROM builder AS vllm
+
+ARG VLLM_COMMIT=ced6857
+ARG VLLM_REPO=https://github.com/vllm-project/vllm
+ARG VLLM_VERSION=v0.30.0
+
+RUN --mount=type=secret,id=github-netrc,target=/root/.netrc,mode=0600 \
+    --mount=type=cache,id=full-ccache,target=/root/.cache/ccache \
+  #
+  set -ue; \
+  export MAX_JOBS="${MAX_JOBS:-$(nproc)}"; \
+  #
+  git clone ${VLLM_REPO} ${SRC_DIR}/vllm; \
+  cd ${SRC_DIR}/vllm; \
+  git fetch --tags; \
+  git checkout $VLLM_COMMIT; \
+  #
+  export MAKEFLAGS="-j${MAX_JOBS}"; \
+  # revisit: which of the arch defs really makes a difference
+  # export AMDGPU_TARGETS=$GPU_ARCH; \
+  # export GPU_ARCHS=$GPU_ARCH; \
+  # export GPU_TARGETS=$GPU_ARCH; \
+  # export HIP_ARCHITECTURES=$GPU_ARCH; \
+  export VLLM_TARGET_DEVICE=rocm; \
+  export PYTORCH_ROCM_ARCH=$GPU_ARCH; \
+  export VLLM_VERSION_OVERRIDE=${VLLM_VERSION}+lumi.aif.${GPU_ARCH}.${VLLM_COMMIT}; \
+  #
+  # vLLM bundles triton_kernels (vllm/third_party/triton_kernels) from the
+  # ROCm Triton commit pinned in cmake/external_projects/triton_kernels.cmake.
+  # From v0.31.0 on, that is from the Triton 3.8 branch, which imports names
+  # that Triton 3.7.1 doesn't have, e.g. is_hip_gfx1250, and vLLM's MXFP4 MoE
+  # code (gpt-oss) needs its API. The final stage imports it as a check.
+  python setup.py bdist_wheel -v --dist-dir=/wheels; \
+  test $(find /wheels -name '*.whl' | wc -l) = 1; \
+  #
+  cd .. && rm -rf ${SRC_DIR}/vllm
+
+#
+# Build DeepSpeed
+#
+FROM builder AS deepspeed
+
+ARG DEEPSPEED_VERSION=0.20.2
+
+RUN --mount=type=cache,id=full-ccache,target=/root/.cache/ccache \
+  #
+  set -ue; \
+  export MAX_JOBS="${MAX_JOBS:-$(nproc)}"; \
+  #
+  src=${SRC_DIR}/deepspeed; \
+  mkdir -p $src; \
+  python -m pip download \
+    "deepspeed==${DEEPSPEED_VERSION}" \
+    --no-deps \
+    --no-binary=:all: \
+    -d "$src"; \
+  # Build in a fixed directory: pip would unpack the sdist into a random
+  # temporary directory, whose path ccache can't match between builds
+  tar -xzf "$src/deepspeed-${DEEPSPEED_VERSION}.tar.gz" -C "$src"; \
+  #
+  export PYTORCH_ROCM_ARCH=$GPU_ARCH; \
+  export DS_ACCELERATOR=cuda; \
+  export DS_BUILD_OPS=1; \
+  # DeepSpeed builds its ops without ninja by default, and then PyTorch runs
+  # hipcc directly instead of PYTORCH_NVCC, i.e. without ccache. Ninja also
+  # compiles in parallel (MAX_JOBS).
+  export DS_ENABLE_NINJA=1; \
+  #
+  # Some extensions need to be disabled
+  #
+  # https://github.com/deepspeedai/DeepSpeed/issues/7843#issuecomment-3896637925
+  #
+  export DS_BUILD_INFERENCE_CORE_OPS=0; \
+  export DS_BUILD_CUTLASS_OPS=0; \
+  export DS_BUILD_RAGGED_DEVICE_OPS=0; \
+  export DS_BUILD_RAGGED_OPS=0; \
+  # Since 0.19.8, FP Quantizer is built with any Triton version, and its
+  # kernels don't compile with hipcc (declaration shadows template parameter)
+  export DS_BUILD_FP_QUANTIZER=0; \
+  export DS_BUILD_STRING="+lumi.aif.${GPU_ARCH}.dsops"; \
+  #
+  # Silence the most frequent harmless warnings in DeepSpeed's HIP code
+  # (hipcc) and C++ code (g++), mostly from its headers, e.g. gemm_test_hip.h:
+  # ignored hipError_t return values (unused-value, unused-result), implicit
+  # capture of this by [=], deprecated in C++20 (deprecated-this-capture,
+  # deprecated), deprecated PyTorch APIs, e.g. Tensor.data<T>()
+  # (deprecated-declarations), "#pragma unroll", which g++ doesn't know
+  # (unknown-pragmas), and loops the compiler can't unroll (pass-failed).
+  # For g++, in CPPFLAGS, which setuptools adds to Python's default flags,
+  # unlike CFLAGS, which would replace them, e.g. -DNDEBUG.
+  export PYTORCH_NVCC="${PYTORCH_NVCC} -Wno-unused-value -Wno-deprecated-this-capture -Wno-deprecated-declarations -Wno-pass-failed"; \
+  export CPPFLAGS="-Wno-unused-result -Wno-deprecated -Wno-deprecated-declarations -Wno-unknown-pragmas"; \
+  #
+  python -m pip wheel \
+    "$src/deepspeed-${DEEPSPEED_VERSION}" \
+    --no-deps \
+    --no-build-isolation \
+    -v \
+    -w /wheels; \
+  test $(find /wheels -name '*.whl' | wc -l) = 1; \
+  #
+  rm -rf $src
+
+#
+# Build Megatron LM (experimental for testing)
+#
+FROM builder AS megatron-lm
+
+ARG MEGATRON_LM_REPO=https://github.com/ROCm/Megatron-LM
+ARG MEGATRON_LM_COMMIT=9784f40
+
+RUN --mount=type=secret,id=github-netrc,target=/root/.netrc,mode=0600 \
+  #
+  set -ue; \
+  export MAX_JOBS="${MAX_JOBS:-$(nproc)}"; \
+  #
+  git clone ${MEGATRON_LM_REPO} ${SRC_DIR}/megatronlm; \
+  cd ${SRC_DIR}/megatronlm; \
+  git checkout ${MEGATRON_LM_COMMIT}; \
+  #
+  # Version the wheel as <Megatron version>+lumi.aif.<commit>. NO_VCS_VERSION
+  # stops Megatron from appending +<git hash> during the build.
+  export NO_VCS_VERSION=1; \
+  sed -i "/^__version__ = /a __version__ += '+lumi.aif.${MEGATRON_LM_COMMIT}'" megatron/core/package_info.py; \
+  #
+  pip wheel --no-deps -w /wheels .; \
+  test $(find /wheels -name '*.whl' | wc -l) = 1; \
+  #
+  cd .. && rm -rf ${SRC_DIR}/megatronlm
+
+#
+# Install llmcompressor
+#
+# Disabled: llm-compressor 0.14 needs compressed-tensors 0.19, but vLLM
+# 0.30-0.32 pin compressed-tensors==0.17.0, and llm-compressor fails to import with it.
+# Enable again when vLLM moves to compressed-tensors 0.19, as a build stage
+# like the ones above and an install step in the final stage.
+#
+# ARG LLMCOMPRESSOR_REPO
+# ARG LLMCOMPRESSOR_COMMIT
+#
+# RUN --mount=type=secret,id=github-netrc,target=/root/.netrc,mode=0600 \
+#   #
+#   set -ue; \
+#   export MAX_JOBS="${MAX_JOBS:-$(nproc)}"; \
+#   #
+#   git clone ${LLMCOMPRESSOR_REPO} ${SRC_DIR}/llmcompressor; \
+#   cd ${SRC_DIR}/llmcompressor; \
+#   git checkout ${LLMCOMPRESSOR_COMMIT}; \
+#   #
+#   # Version the wheel as <release tag>+lumi.aif.<commit>. setuptools_scm uses
+#   # SETUPTOOLS_SCM_PRETEND_VERSION as the version instead of computing it.
+#   export SETUPTOOLS_SCM_PRETEND_VERSION="$(git describe --tags --abbrev=0)+lumi.aif.${LLMCOMPRESSOR_COMMIT}"; \
+#   #
+#   pip wheel --no-deps -v -w ${SRC_DIR}/llmcompressor/dist .; \
+#   wheel_path="$(find ${SRC_DIR}/llmcompressor/dist -mindepth 1 -maxdepth 1 -type f -name '*.whl')"; \
+#   test $(echo $wheel_path | wc -w) = 1; \
+#   #
+#   # Install without dependencies, so that the versions vLLM needs are kept.
+#   # Otherwise llm-compressor would replace e.g. compressed-tensors, which
+#   # vLLM pins to an exact version. Check that it still imports.
+#   cd .. && pip install --no-deps $wheel_path; \
+#   python -c "import llmcompressor; print('llmcompressor', llmcompressor.__version__)"; \
+#   rm -rf ${SRC_DIR}/llmcompressor;
+
+#
+# Final image: the Python packages and the built wheels on top of base
+#
+FROM base
+
+# Don't send usage statistics to third parties: vLLM to stats.vllm.ai,
+# Hugging Face Hub to huggingface.co and MLflow to Databricks. DO_NOT_TRACK
+# is the common opt-out that some other tools follow as well, but MLflow
+# accepts only DO_NOT_TRACK=true, so it has its own. Users can unset these to
+# opt in. Set before the build steps, so that the build doesn't send any
+# either, nor leave an MLflow installation ID in /root/.config/mlflow, which
+# all users running the image as root would share.
+ENV VLLM_NO_USAGE_STATS=1
+ENV HF_HUB_DISABLE_TELEMETRY=1
+ENV MLFLOW_DISABLE_TELEMETRY=true
+ENV DO_NOT_TRACK=1
+
+ARG VLLM_VERSION=v0.30.0
+
+# Install the built wheels first, in the same order as they used to be
+# built, so that their dependencies, vLLM's pinned ones in particular, decide
+# the versions of shared packages.
+RUN --mount=type=bind,from=flash-attention,source=/wheels,target=/wheels/flash-attention \
+    --mount=type=bind,from=causal-conv1d,source=/wheels,target=/wheels/causal-conv1d \
+    --mount=type=bind,from=xformers,source=/wheels,target=/wheels/xformers \
+    --mount=type=bind,from=apex,source=/wheels,target=/wheels/apex \
+    --mount=type=bind,from=vllm,source=/wheels,target=/wheels/vllm \
+    --mount=type=bind,from=deepspeed,source=/wheels,target=/wheels/deepspeed \
+    --mount=type=bind,from=megatron-lm,source=/wheels,target=/wheels/megatron-lm \
+  #
+  set -eu; \
+  #
+  # With PyTorch's ROCm wheels, Triton is the triton-rocm package. It has the
+  # same triton module as the CUDA triton package, but another name, so a
+  # requirement for triton, e.g. from vLLM's xgrammar, would install the CUDA
+  # triton from PyPI over it. Install a stub package named triton with the
+  # same version, which only requires triton-rocm, so that such requirements
+  # are already met. The stub contains no files of the triton module.
+  rocm_triton="$(pip show triton-rocm 2>/dev/null | awk '/^Version:/{print $2}')"; \
+  if [ -n "$rocm_triton" ] && ! pip show triton >/dev/null 2>&1; then \
+    mkdir /tmp/triton-stub; \
+    printf '[build-system]\nrequires = ["setuptools"]\nbuild-backend = "setuptools.build_meta"\n\n[project]\nname = "triton"\nversion = "%s"\ndescription = "Stub that makes requirements for triton use triton-rocm"\ndependencies = ["triton-rocm==%s"]\n\n[tool.setuptools]\npackages = []\n' \
+      "$rocm_triton" "$rocm_triton" > /tmp/triton-stub/pyproject.toml; \
+    pip install /tmp/triton-stub; \
+    rm -rf /tmp/triton-stub; \
+  fi; \
+  #
+  # Keep the installed PyTorch packages: constrain them to their exact
+  # versions, so that a package needing other versions stops the install
+  # instead of replacing them, e.g. with CUDA builds from PyPI
+  pip list --format=freeze | grep -E -i '^(torch|torchvision|torchaudio|triton([-_]rocm)?)==' > /tmp/constraints.txt; \
+  export PIP_CONSTRAINT=/tmp/constraints.txt; \
+  #
+  pip install /wheels/flash-attention/*.whl; \
+  pip install /wheels/causal-conv1d/*.whl; \
+  pip install /wheels/xformers/*.whl; \
+  pip install /wheels/apex/*.whl; \
+  #
+  pip install /wheels/vllm/*.whl; \
+  # Install vLLM audio libraries
+  pip install vllm[audio]==${VLLM_VERSION}; \
+  #
+  pip install /wheels/deepspeed/*.whl; \
+  #
+  pip install /wheels/megatron-lm/*.whl; \
+  # Fix python -c "from megatron.core.datasets.utils import compile_helpers; compile_helpers()"
+  DIR=/opt/venv/lib/python3.12/site-packages/megatron/core/datasets; \
+  printf 'all:\n\t@ls helpers_cpp*.so >/dev/null 2>&1 || { echo "helpers_cpp .so missing" >&2; exit 1; }\n' > "$DIR/Makefile";
+
+ARG BUILD_PIP_PACKAGES="pybind11 setuptools_rust setuptools_scm"
+ARG FULL_PIP_PACKAGES="accelerate bitsandbytes datasets evaluate h5py huggingface-hub jupyter kernels lightning marimo matplotlib mlflow mpi4py numba pandas peft scipy sentence-transformers sentencepiece tensorboard trl ultralytics-opencv-headless flask-restful nltk omegaconf tensorstore wandb"
+
+# Install the extra Python packages last. Changing their list then only
+# reruns this step.
+RUN set -eu; \
+  #
+  # Keep the PyTorch packages and our own builds (versions with +lumi.aif)
+  # at their installed versions, as constraints and as requirements. As
+  # requirements, pip also resolves their dependencies, so the extra packages
+  # can't break e.g. vLLM's exact pins, while the other installed packages may
+  # still change for them.
+  pins="$(pip list --format=freeze | grep -E -i '^(torch|torchvision|torchaudio|triton([-_]rocm)?)==|\+lumi\.aif')"; \
+  echo "$pins" > /tmp/constraints.txt; \
+  cat /tmp/constraints.txt; \
+  export PIP_CONSTRAINT=/tmp/constraints.txt; \
+  #
+  pip install $pins ${BUILD_PIP_PACKAGES} ${FULL_PIP_PACKAGES}; \
+  #
+  # Remove the CUDA libraries of bitsandbytes (libbitsandbytes_cuda*.so,
+  # about 115 MB), which its wheel ships for all platforms. On ROCm it loads
+  # the library for PyTorch's ROCm version, e.g. libbitsandbytes_rocm72.so,
+  # and the CUDA ones couldn't load anyway, as the image has no CUDA.
+  bnb_dir="$(python -c 'import importlib.util, os; s = importlib.util.find_spec("bitsandbytes"); print(os.path.dirname(s.origin) if s else "")')"; \
+  if [ -n "$bnb_dir" ]; then \
+    rm -f "$bnb_dir"/libbitsandbytes_cuda*.so; \
+    python -c "import bitsandbytes.cextension as c; assert c.BNB_BACKEND == 'ROCm', c.BNB_BACKEND"; \
+  fi; \
+  #
+  # Check that our PyTorch is still the one installed.
+  python -c "import torch; assert torch.version.hip and 'lumi.aif' in torch.__version__, torch.__version__"; \
+  #
+  # Check that the triton module is still the ROCm one
+  if [ -n "$(pip show triton-rocm 2>/dev/null)" ]; then \
+    python -c "import triton; from importlib.metadata import version; assert triton.__version__ == version('triton-rocm'), (triton.__version__, version('triton-rocm'))"; \
+  fi; \
+  #
+  # Check that the compiled extensions load, e.g. that they find their
+  # libraries and match our PyTorch build. This works without a GPU.
+  python -c "import torch, flash_attn_2_cuda, causal_conv1d_cuda, apex.amp_C, apex.fused_layer_norm_cuda, vllm._C_stable_libtorch, vllm.third_party.triton_kernels.target_info; from megatron.core.datasets import helpers_cpp"; \
+  #
+  # Reports for the build log. GPU checks show no GPU, as the build host has none.
+  python -m torch.utils.collect_env; \
+  python -m xformers.info; \
+  # Without a GPU, DeepSpeed would pick its CPU accelerator and report
+  # the built CUDA ops as not installed
+  DS_ACCELERATOR=cuda ds_report; \
+  python -m vllm.collect_env; \
+  # Unmet requirements, for information only, as some known conflicts are accepted
+  pip check || true
+
+RUN set -ue; \
+  #
+  # Add SBOM
+  apt_json="$(dpkg-query -W -f='${Package}\t${Version}\n' | jq -R -s 'split("\n")[:-1] | map(split("\t") | {name: .[0], version: .[1]})')"; \
+  pip_json="$(pip list --format=json)"; \
+  jq -n --argjson apt "$apt_json" \
+        --argjson pip "$pip_json" \
+        '{apt: $apt, pip: $pip}' \
+        > /.sbom.json;
+
+RUN printf '#!/usr/bin/env bash\n\
+if [ "${SLURM_NNODES}" = 1 ] && [ -z "${SLURM_GPUS_ON_NODE}" ]; then\n\
+    export FI_HMEM_DISABLE_P2P=1\n\
+fi\n\
+if [ "${ROCR_USE_SLURM_LOCALID}" = 1 ] && [ -n "${SLURM_LOCALID}" ]; then\n\
+    export ROCR_VISIBLE_DEVICES="$SLURM_LOCALID"\n\
+fi\n\
+if [ "${MAP_HIP_TO_ROCR_VISIBLE_DEVICES}" = 1 ] && [ -n "${ROCR_VISIBLE_DEVICES}" ]; then\n\
+    export HIP_VISIBLE_DEVICES=`seq -s , 0 $(echo "${ROCR_VISIBLE_DEVICES%%,}" | awk -F, '\''{print NF-1}'\'')`\n\
+fi\n\
+exec "$@"\n' > /opt/oci-entrypoint.sh && chmod +x /opt/oci-entrypoint.sh
+
+ENTRYPOINT ["/opt/oci-entrypoint.sh"]

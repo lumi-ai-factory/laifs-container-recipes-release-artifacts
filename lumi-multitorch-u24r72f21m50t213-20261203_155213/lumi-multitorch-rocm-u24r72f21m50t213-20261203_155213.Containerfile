@@ -1,0 +1,160 @@
+ARG BASE_IMAGE=ubuntu
+ARG BASE_IMAGE_TAG=noble-20261120.1
+
+FROM $BASE_IMAGE:$BASE_IMAGE_TAG as base
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+# The apt steps below keep downloaded packages and package lists in cache
+# mounts (apt-cache, apt-lists), which persist between builds, so rebuilding
+# ROCm doesn't download it again. The docker-clean config of the Ubuntu image,
+# which deletes downloaded packages, is disabled only during those steps, so
+# that the images built on this one still clean up after apt.
+
+ARG BASE_APT_PACKAGES="build-essential ca-certificates cmake curl gnupg kmod libdw1t64 libnuma-dev pkgconf python3-dev python3-packaging python3-pip python3-venv wget zstd"
+
+RUN --mount=type=cache,id=apt-cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,id=apt-lists,target=/var/lib/apt/lists,sharing=locked \
+  #
+  set -e;\
+  #
+  printf '%s\n' 'Dpkg::Use-Pty "0";' > /etc/apt/apt.conf.d/99no-progress; \
+  #
+  # Retry failed downloads, e.g. temporary 503 errors from package mirrors.
+  # Applies to all apt commands in this image and the images built on it.
+  #
+  printf '%s\n' 'Acquire::Retries "5";' > /etc/apt/apt.conf.d/99retries; \
+  #
+  # Enable man pages with unminimize and install the packages needed
+  # before ROCm
+  #
+  # Keep downloaded packages in the apt cache mount during this step
+  mv /etc/apt/apt.conf.d/docker-clean /etc/apt/docker-clean.disabled; \
+  apt-get update; \
+  #
+  # Upgrade the packages of the Ubuntu image to their latest versions, e.g.
+  # for security updates released after the image. unminimize also runs
+  # apt-get upgrade on a minimized image, but only as a side effect.
+  apt-get -y upgrade; \
+  #
+  yes | unminimize; \
+  apt-get -y --no-install-recommends install man locales ${BASE_APT_PACKAGES}; \
+  mv /etc/apt/docker-clean.disabled /etc/apt/apt.conf.d/docker-clean
+
+FROM base as rocm
+
+ARG AMDGPU_REPO=https://repo.radeon.com/amdgpu
+ARG AMDGPU_VERSION=6.4.4
+
+ARG ROCM_REPO=https://repo.radeon.com/rocm
+ARG ROCM_VERSION=7.2.4
+ARG ROCM_GPU_ARCH=gfx90a
+ARG ROCM_APT_PACKAGES="libdrm-amdgpu-dev rocm-dev rocm-libs rocprofiler-compute rocprofiler-systems"
+
+RUN --mount=type=cache,id=apt-cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,id=apt-lists,target=/var/lib/apt/lists,sharing=locked \
+  #
+  set -ue;\
+  #
+  # Add ROCm and AMDGPU repositories (repo.radeon.com)
+  #
+  # Prefer the ROCm packages over Ubuntu's own packages of the same names
+  printf "Package: *\nPin: release o=repo.radeon.com\nPin-Priority: 800\n" \
+    > /etc/apt/preferences.d/rocm-pin-prio-800; \
+  #
+  # Download and install GPG key
+  mkdir --parents --mode=0755 /etc/apt/keyrings; \
+  # ROCm release signing key
+  wget -nv ${ROCM_REPO}/rocm.gpg.key -O - \
+    | gpg --dearmor \
+    | tee /etc/apt/keyrings/rocm.gpg > /dev/null; \
+  #
+  printf "deb [arch=amd64 signed-by=/etc/apt/keyrings/rocm.gpg] ${ROCM_REPO}/apt/${ROCM_VERSION}/ noble main\n" \
+    | tee /etc/apt/sources.list.d/rocm.list; \
+  printf "deb [arch=amd64 signed-by=/etc/apt/keyrings/rocm.gpg] ${AMDGPU_REPO}/${AMDGPU_VERSION}/ubuntu noble main\n" \
+    | tee /etc/apt/sources.list.d/amdgpu.list; \
+  #
+  # Install only the kernel files for the target GPU architecture. rocBLAS,
+  # hipBLASLt and MIOpen ship precompiled kernels for all supported GPUs in
+  # separate files per architecture, and the images only run on the target
+  # one.
+  #
+  printf '%s\n' \
+    'path-exclude=/opt/rocm*/lib/rocblas/library/*gfx*' \
+    'path-exclude=/opt/rocm*/lib/hipblaslt/library/*gfx*' \
+    'path-exclude=/opt/rocm*/share/miopen/db/*gfx*' \
+    "path-include=/opt/rocm*/lib/rocblas/library/*${ROCM_GPU_ARCH}*" \
+    "path-include=/opt/rocm*/lib/hipblaslt/library/*${ROCM_GPU_ARCH}*" \
+    "path-include=/opt/rocm*/share/miopen/db/*${ROCM_GPU_ARCH}*" \
+    > /etc/dpkg/dpkg.cfg.d/rocm-${ROCM_GPU_ARCH}-only; \
+  #
+  # Leave out composable_kernel's prebuilt kernel libraries
+  # (libdevice_{conv,gemm,reduction,contraction,other}_operations.a, 4.6 GB
+  # for all GPUs), which composablekernel-dev installs as a dependency of
+  # rocm-libs. They're only for compiling programs against composable_kernel's
+  # device instances. MIOpen has its kernels compiled in, PyTorch is built
+  # without composable_kernel, and xFormers, Flash Attention and vLLM build
+  # their own copies. Its headers and CMake files are kept, but a CMake
+  # project using the composable_kernel::device_*_operations targets fails.
+  #
+  printf '%s\n' \
+    'path-exclude=/opt/rocm*/lib/libdevice_*_operations.a' \
+    > /etc/dpkg/dpkg.cfg.d/rocm-no-ck-instances; \
+  #
+  # Install ROCm packages
+  #
+  # Keep downloaded packages in the apt cache mount during this step
+  mv /etc/apt/apt.conf.d/docker-clean /etc/apt/docker-clean.disabled; \
+  apt-get update; \
+  apt-get install -y --no-install-recommends ${ROCM_APT_PACKAGES}; \
+  mv /etc/apt/docker-clean.disabled /etc/apt/apt.conf.d/docker-clean; \
+  #
+  # Add ROCm to the library path
+  echo /opt/rocm/lib > /etc/ld.so.conf.d/rocm-30.conf && \
+  ldconfig
+
+ARG EXTRA_LOCALES="cs_CZ.UTF-8 da_DK.UTF-8 en_DK.UTF-8 en_US.UTF-8 et_EE.UTF-8 fi_FI.UTF-8 nb_NO.UTF-8 nn_NO.UTF-8 pl_PL.UTF-8"
+ARG EXTRA_APT_PACKAGES="file git jq less libtcmalloc-minimal4 lsof nano neovim screen tmux unzip yq"
+
+RUN --mount=type=cache,id=apt-cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,id=apt-lists,target=/var/lib/apt/lists,sharing=locked \
+  #
+  set -e;\
+  #
+  # Install extra packages and additional locales after ROCm, so that
+  # changing them doesn't reinstall ROCm
+  #
+  # Keep downloaded packages in the apt cache mount during this step
+  mv /etc/apt/apt.conf.d/docker-clean /etc/apt/docker-clean.disabled; \
+  apt-get update; \
+  apt-get install -y --no-install-recommends ${EXTRA_APT_PACKAGES}; \
+  locale-gen ${EXTRA_LOCALES}; \
+  mv /etc/apt/docker-clean.disabled /etc/apt/apt.conf.d/docker-clean
+
+RUN git config --global advice.detachedHead false
+
+RUN set -e;\
+  #
+  # Add SBOM
+  #
+  apt_json="$(dpkg-query -W -f='${Package}\t${Version}\n' | jq -R -s 'split("\n")[:-1] | map(split("\t") | {name: .[0], version: .[1]})')"; \
+  jq -n \
+    --argjson apt "$apt_json" \
+    '{apt: $apt}' > /.sbom.json;
+
+ENV ROCM_PATH=/opt/rocm
+# Some tools look for ROCm in ROCM_HOME instead, e.g. vLLM's collect_env
+ENV ROCM_HOME=/opt/rocm
+
+ENV PYTHONDONTWRITEBYTECODE=1
+# Write Python output immediately, so that it appears in Slurm output files
+# right away and isn't lost when a job is killed
+ENV PYTHONUNBUFFERED=1
+
+ENV PIP_NO_CACHE_DIR=1
+ENV GIT_TERMINAL_PROMPT=0
+
+# Newer RCCL 2.30.4's kernel needs about 231 MB of scratch per GCD, which exceeds the runtime's default 140 MiB
+# ENV HSA_NO_SCRATCH_RECLAIM=1 or
+# 256 MiB:
+# ENV HSA_SCRATCH_SINGLE_LIMIT=268435456

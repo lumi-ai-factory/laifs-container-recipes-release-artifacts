@@ -1,0 +1,44 @@
+20261203 15:52:13 starting build with tag 20261203_155213 for recipe lumi-multitorch-u24r72f21m50t213
+20261203 15:52:13 git working dir status:
+    git commit: 6a822ba
+    modified files: 
+    git diff:
+20261203 15:52:13 generating recipe from template and vars file
+20261203 15:52:14 sha256 sums for the template, vars and final recipe are:
+    32feff4449ba58dfefdcba44a532846e68f44bacc50f172cc321e5ef9f63e4f9  recipes/lumi-multitorch/lumi-multitorch-template.yaml.j2
+    93840be83f4f0241a145aabfcc960c7cb132b54171e3c2fcf8d3c115dc632da8  recipes/lumi-multitorch/lumi-multitorch-vars.yaml
+    b7c6643d55849b0190002381fb5a13a79f984376763bf7e19828f7dd8c687f48  builds/lumi-multitorch-u24r72f21m50t213-20261203_155213/lumi-multitorch-u24r72f21m50t213-20261203_155213.yaml
+20261203 15:52:14 Saving files from the recipe:
+    a6b664a4c9823f749c3e8e082be3990ebceecd221377acee504c26ec6b5938ce  builds/lumi-multitorch-u24r72f21m50t213-20261203_155213/lumi-multitorch-u24r72f21m50t213-20261203_155213-release.md
+    63882458c003d50327db862fc2f6a3e3e732d2885cedd7ce1b536e1f2c4c42d5  builds/lumi-multitorch-u24r72f21m50t213-20261203_155213/lumi-multitorch-u24r72f21m50t213-20261203_155213-post.sh
+    092417aa773b4d86366c7e781bc4cec082befe3a32e2a6c590b51de51a6f1134  builds/lumi-multitorch-u24r72f21m50t213-20261203_155213/lumi-multitorch-u24r72f21m50t213-20261203_155213-test.sh
+    c65852e37202185743cea72c40a9bbfce443b7847a57b70d921b94696ed25ba2  builds/lumi-multitorch-u24r72f21m50t213-20261203_155213/lumi-multitorch-u24r72f21m50t213-20261203_155213-push.sh
+    de18e858c85c3faa2712aa17b7da75eb7b336ddd5e053f81cc6682d8bb300004  builds/lumi-multitorch-u24r72f21m50t213-20261203_155213/lumi-multitorch-u24r72f21m50t213-20261203_155213-release.sh
+    c210f5e20e4107cb16318adb1134c5653a1363e07fe1435d1f88d51180c7ab2a  builds/lumi-multitorch-u24r72f21m50t213-20261203_155213/lumi-multitorch-u24r72f21m50t213-20261203_155213.md
+20261203 15:52:14 starting container image builds
+20261203 15:52:15 [BUILD] Building images from recipe lumi-multitorch-u24r72f21m50t213 at builds/lumi-multitorch-u24r72f21m50t213-20261203_155213/lumi-multitorch-u24r72f21m50t213-20261203_155213.yaml
+20261203 15:52:15 [BUILD] Build image lumi-multitorch-rocm-u24r72f21m50t213:20261203_155213 started at Thu Dec  3 15:52:15 UTC 2026
+20261203 15:52:15 [BUILD] Logging to builds/lumi-multitorch-u24r72f21m50t213-20261203_155213/lumi-multitorch-rocm-u24r72f21m50t213-20261203_155213.log
+20261203 16:09:35 [BUILD] Wrote builds/lumi-multitorch-u24r72f21m50t213-20261203_155213/lumi-multitorch-rocm-u24r72f21m50t213-20261203_155213.md
+20261203 16:09:35 [BUILD] Building lumi-multitorch-rocm-u24r72f21m50t213:20261203_155213 completed at Thu Dec  3 16:09:35 UTC 2026
+20261203 16:09:36 [BUILD] Build image lumi-multitorch-libfabric-u24r72f21m50t213:20261203_155213 started at Thu Dec  3 16:09:36 UTC 2026
+20261203 16:09:36 [BUILD] Logging to builds/lumi-multitorch-u24r72f21m50t213-20261203_155213/lumi-multitorch-libfabric-u24r72f21m50t213-20261203_155213.log
+20261203 16:18:56 [BUILD] Wrote builds/lumi-multitorch-u24r72f21m50t213-20261203_155213/lumi-multitorch-libfabric-u24r72f21m50t213-20261203_155213.md
+20261203 16:18:56 [BUILD] Building lumi-multitorch-libfabric-u24r72f21m50t213:20261203_155213 completed at Thu Dec  3 16:18:56 UTC 2026
+20261203 16:18:56 [BUILD] Build image lumi-multitorch-mpich-u24r72f21m50t213:20261203_155213 started at Thu Dec  3 16:18:56 UTC 2026
+20261203 16:18:56 [BUILD] Logging to builds/lumi-multitorch-u24r72f21m50t213-20261203_155213/lumi-multitorch-mpich-u24r72f21m50t213-20261203_155213.log
+20261203 16:39:06 [BUILD] Wrote builds/lumi-multitorch-u24r72f21m50t213-20261203_155213/lumi-multitorch-mpich-u24r72f21m50t213-20261203_155213.md
+20261203 16:39:06 [BUILD] Building lumi-multitorch-mpich-u24r72f21m50t213:20261203_155213 completed at Thu Dec  3 16:39:06 UTC 2026
+20261203 16:39:07 [BUILD] Build image lumi-multitorch-torch-u24r72f21m50t213:20261203_155213 started at Thu Dec  3 16:39:07 UTC 2026
+20261203 16:39:07 [BUILD] Logging to builds/lumi-multitorch-u24r72f21m50t213-20261203_155213/lumi-multitorch-torch-u24r72f21m50t213-20261203_155213.log
+20261203 18:13:38 [BUILD] Wrote builds/lumi-multitorch-u24r72f21m50t213-20261203_155213/lumi-multitorch-torch-u24r72f21m50t213-20261203_155213.md
+20261203 18:13:38 [BUILD] Building lumi-multitorch-torch-u24r72f21m50t213:20261203_155213 completed at Thu Dec  3 18:13:38 UTC 2026
+20261203 18:13:39 [BUILD] Build image lumi-multitorch-full-u24r72f21m50t213:20261203_155213 started at Thu Dec  3 18:13:39 UTC 2026
+20261203 18:13:39 [BUILD] Logging to builds/lumi-multitorch-u24r72f21m50t213-20261203_155213/lumi-multitorch-full-u24r72f21m50t213-20261203_155213.log
+20261204 04:38:03 [BUILD] Wrote builds/lumi-multitorch-u24r72f21m50t213-20261203_155213/lumi-multitorch-full-u24r72f21m50t213-20261203_155213.md
+20261204 04:38:03 [BUILD] Building lumi-multitorch-full-u24r72f21m50t213:20261203_155213 completed at Fri Dec  4 04:38:03 UTC 2026
+20261204 04:38:03 [BUILD] Build image lumi-multitorch-plus-u24r72f21m50t213:20261203_155213 started at Fri Dec  4 04:38:03 UTC 2026
+20261204 04:38:03 [BUILD] Logging to builds/lumi-multitorch-u24r72f21m50t213-20261203_155213/lumi-multitorch-plus-u24r72f21m50t213-20261203_155213.log
+20261204 05:42:09 [BUILD] Wrote builds/lumi-multitorch-u24r72f21m50t213-20261203_155213/lumi-multitorch-plus-u24r72f21m50t213-20261203_155213.md
+20261204 05:42:09 [BUILD] Building lumi-multitorch-plus-u24r72f21m50t213:20261203_155213 completed at Fri Dec  4 05:42:09 UTC 2026
+20261204 05:42:09 container image builds completed

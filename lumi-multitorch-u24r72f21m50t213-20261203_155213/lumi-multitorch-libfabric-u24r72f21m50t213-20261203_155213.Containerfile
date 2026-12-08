@@ -1,0 +1,206 @@
+ARG BASE_IMAGE=lumi-multitorch-rocm-u24r72f21m50t213
+ARG BASE_IMAGE_TAG=20261203_155213
+
+FROM $BASE_IMAGE:$BASE_IMAGE_TAG as base
+
+ARG LIBFABRIC_EXTRA_APT_PACKAGES="strace"
+
+RUN set -ue; \
+    #
+    # Install the build tools and libraries for libcxi and libfabric, which
+    # also bring their runtime libraries, and the user tools from the recipe
+    #
+    apt-get update && apt-get install -y \
+        autoconf \
+        libconfig-dev \
+        libcurl4-openssl-dev \
+        libfuse-dev \
+        libjson-c-dev \
+        libnl-3-dev \
+        libsensors-dev \
+        libtool \
+        libuv1-dev \
+        libyaml-dev \
+        pkg-config \
+        ${LIBFABRIC_EXTRA_APT_PACKAGES}
+
+FROM base AS builder
+
+RUN set -ue; \
+    #
+    # Build requisites
+    #
+    apt-get update && apt-get install -y \
+        libdw-dev \
+        ruby \
+        ruby-dev; \
+    gem install --no-document fpm; \
+    mkdir /debs;
+
+ARG XPMEM_REPO=https://github.com/hpc/xpmem
+ARG XPMEM_COMMIT=3bcab55
+ARG XPMEM_VERSION=0.2
+
+RUN set -ue; \
+    #
+    # XPMEM
+    #
+    TMPROOT=$(mktemp -d); \
+    #
+    install -d "$TMPROOT/src" "$TMPROOT/usr"; \
+    #
+    git clone ${XPMEM_REPO} "$TMPROOT/src/xpmem"; \
+    cd "$TMPROOT/src/xpmem"; \
+    git checkout "${XPMEM_COMMIT}"; \
+    ./autogen.sh; \
+    # Only the library and header are needed. The kernel module comes from
+    # the host, and a container can't load one built for another kernel.
+    ./configure \
+        --prefix=/usr \
+        --libdir /usr/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH) \
+        --disable-kernel-module; \
+    make -j "$(nproc)" DESTDIR="$TMPROOT" install; \
+    #
+    cd /debs; \
+    fpm -s dir -t deb -n xpmem -v "${XPMEM_VERSION}-${XPMEM_COMMIT}" --description "LUMI-AIF-$(date -u +'%Y%m%d%H%M%S')" --prefix / -C "$TMPROOT" usr/include usr/lib; \
+    dpkg -i "xpmem_${XPMEM_VERSION}-${XPMEM_COMMIT}_amd64.deb";
+
+ARG CASSINI_HEADERS_SOURCE=https://github.com/HewlettPackard/shs-cassini-headers
+ARG CASSINI_HEADERS_VERSION=12.0.1
+
+RUN set -ue; \
+    #
+    # Cassini headers
+    #
+    TMPROOT=$(mktemp -d); \
+    CASSINI_HEADERS_TGZ="shs-${CASSINI_HEADERS_VERSION}.tar.gz"; \
+    CASSINI_HEADERS_URL="${CASSINI_HEADERS_SOURCE}/archive/refs/tags/release/${CASSINI_HEADERS_TGZ}"; \
+    install -d "$TMPROOT/usr/share/cassini-headers" "$TMPROOT/usr/include" "$TMPROOT/src"; \
+    curl -sSL -o "${TMPROOT}/src/${CASSINI_HEADERS_TGZ}" "${CASSINI_HEADERS_URL}"; \
+    tar --transform='s|shs-cassini-headers-release-shs-[^/]*||' -C "${TMPROOT}/src" -xzf "${TMPROOT}/src/${CASSINI_HEADERS_TGZ}"; \
+    cp "${TMPROOT}/src/share/cassini-headers/csr_defs.json" "$TMPROOT/usr/share/cassini-headers/"; \
+    cp -r "${TMPROOT}"/src/include/* "$TMPROOT/usr/include/"; \
+    cd /debs; \
+    fpm -s dir -t deb -n shs-cassini-headers -v "${CASSINI_HEADERS_VERSION}" --description "LUMI-AIF-$(date -u +'%Y%m%d%H%M%S')" --prefix / -C "$TMPROOT" usr/include usr/share/cassini-headers; \
+    rm -rf "$TMPROOT"; \
+    dpkg -i "shs-cassini-headers_${CASSINI_HEADERS_VERSION}_amd64.deb";
+
+ARG CXI_HEADERS_REPO=https://github.com/HewlettPackard/shs-cxi-driver
+ARG CXI_HEADERS_COMMIT=27f7be5
+ARG CXI_HEADERS_VERSION=1.0.0-SHS12.0.2
+
+RUN set -ue; \
+    #
+    # CXI headers
+    #
+    TMPROOT=$(mktemp -d); \
+    install -d "$TMPROOT/src" "$TMPROOT/usr/include"; \
+    git clone "${CXI_HEADERS_REPO}" "$TMPROOT/src/shs-cxi-driver"; \
+    cd "$TMPROOT/src/shs-cxi-driver"; \
+    git checkout "${CXI_HEADERS_COMMIT}"; \
+    cp -r include/* "$TMPROOT/usr/include/"; \
+    cd /debs; \
+    fpm -s dir -t deb -n shs-cxi-driver-dev -v ${CXI_HEADERS_VERSION}-${CXI_HEADERS_COMMIT} --description "LUMI-AIF-$(date -u +'%Y%m%d%H%M%S')" --prefix / -C "$TMPROOT" usr/include; \
+    rm -rf "$TMPROOT"; \
+    dpkg -i shs-cxi-driver-dev_${CXI_HEADERS_VERSION}-${CXI_HEADERS_COMMIT}_amd64.deb;
+
+ARG LIBCXI_REPO=https://github.com/HewlettPackard/shs-libcxi
+ARG LIBCXI_COMMIT=30fa2dd
+ARG LIBCXI_VERSION=1.0.2-SHS12.0.2
+
+RUN set -ue; \
+    #
+    # Libcxi
+    #
+    TMPROOT=$(mktemp -d); \
+    install -d "$TMPROOT/src" "$TMPROOT/usr"; \
+    git clone ${LIBCXI_REPO} "$TMPROOT/src/shs-libcxi"; \
+    cd "$TMPROOT/src/shs-libcxi"; \
+    git checkout "${LIBCXI_COMMIT}"; \
+    ./autogen.sh; \
+    ./configure --with-udevrulesdir=/usr/lib/udev/rules.d --prefix=/usr --libdir /usr/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH) --with-rocm=/opt/rocm ; \
+    make -j "$(nproc)" DESTDIR="$TMPROOT" install; \
+    cd /debs; \
+    fpm -s dir -t deb -n libcxi -v ${LIBCXI_VERSION}-${LIBCXI_COMMIT} --description "LUMI-AIF-$(date -u +'%Y%m%d%H%M%S')" --prefix / -C "$TMPROOT" usr; \
+    rm -rf "$TMPROOT"; \
+    dpkg -i libcxi_${LIBCXI_VERSION}-${LIBCXI_COMMIT}_amd64.deb;
+
+ARG KDREG2_HEADERS_REPO=https://github.com/HewlettPackard/shs-kdreg2
+ARG KDREG2_HEADERS_COMMIT=746483b
+ARG KDREG2_HEADERS_VERSION=0.4-SHS12.0.2
+
+RUN set -ue; \
+    #
+    # kdreg2 headers
+    #
+    TMPROOT=$(mktemp -d); \
+    install -d "$TMPROOT/src" "$TMPROOT/usr"; \
+    git clone ${KDREG2_HEADERS_REPO} "$TMPROOT/src/shs-kdreg2"; \
+    cd "$TMPROOT/src/shs-kdreg2"; \
+    git checkout "${KDREG2_HEADERS_COMMIT}"; \
+    install -Dm644 include/kdreg2.h "$TMPROOT/usr/include/linux/kdreg2.h"; \
+    cd /debs; \
+    fpm -s dir -t deb -n shs-kdreg2-dev -v ${KDREG2_HEADERS_VERSION}-${KDREG2_HEADERS_COMMIT} --description "LUMI-AIF-$(date -u +'%Y%m%d%H%M%S')" --prefix / -C "$TMPROOT" usr; \
+    rm -rf "$TMPROOT"; \
+    dpkg -i "shs-kdreg2-dev_${KDREG2_HEADERS_VERSION}-${KDREG2_HEADERS_COMMIT}_amd64.deb";
+
+ARG LIBFABRIC_REPO=https://github.com/ofiwg/libfabric
+ARG LIBFABRIC_COMMIT=78d6e03
+ARG LIBFABRIC_VERSION=2.1
+
+RUN set -ue; \
+    #
+    # Libfabric
+    #
+    TMPROOT=$(mktemp -d); \
+    install -d "$TMPROOT/src" "$TMPROOT/usr"; \
+    git clone ${LIBFABRIC_REPO} "$TMPROOT/src/libfabric"; \
+    cd "$TMPROOT/src/libfabric"; \
+    git checkout "${LIBFABRIC_COMMIT}"; \
+    ./autogen.sh; \
+    ./configure LDFLAGS=-Wl,--build-id --prefix=/usr \
+        --enable-only \
+        --enable-rxm  \
+        --enable-rxd \
+        --enable-shm \
+        --enable-kdreg2 \
+        --enable-hook_hmem \
+        --enable-dmabuf_peer_mem \
+        --enable-cxi=/usr \
+        --enable-lnx \
+        --enable-xpmem=/usr \
+        --with-rocr=/opt/rocm \
+        --libdir /usr/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH); \
+    make -j "$(nproc)" DESTDIR="$TMPROOT" install; \
+    cd /debs; \
+    fpm -s dir -t deb -n libfabric -v ${LIBFABRIC_VERSION}-${LIBFABRIC_COMMIT} --description "LUMI-AIF-$(date -u +'%Y%m%d%H%M%S')" --prefix / -C "$TMPROOT" usr; \
+    rm -rf "$TMPROOT"; \
+    dpkg -i libfabric_${LIBFABRIC_VERSION}-${LIBFABRIC_COMMIT}_amd64.deb
+
+FROM base as libfabric
+
+RUN --mount=from=builder,source=/debs,target=/debs,ro \
+    #
+    set -ue; \
+    #
+    dpkg -i /debs/*.deb; \
+    ln -s /usr/lib/x86_64-linux-gnu/libcurl.so.4.8.0 /usr/lib64/libcurl.so.4; \
+    ldconfig; \
+    #
+    # Add SBOM
+    #
+    apt_json="$(dpkg-query -W -f='${Package}\t${Version}\n' | jq -R -s 'split("\n")[:-1] | map(split("\t") | {name: .[0], version: .[1]})')"; \
+    jq -n --argjson apt "$apt_json"  '{apt: $apt}' > /.sbom.json;
+
+RUN printf '#!/usr/bin/env bash\n\
+if [ "${SLURM_NNODES}" = 1 ] && [ -z "${SLURM_GPUS_ON_NODE}" ]; then\n\
+    export FI_HMEM_DISABLE_P2P=1\n\
+fi\n\
+exec "$@"\n' > /opt/oci-entrypoint.sh && chmod +x /opt/oci-entrypoint.sh
+
+ENTRYPOINT ["/opt/oci-entrypoint.sh"]
+
+# Make default runscript compatible with OCI entrypoint.
+# This only needs to be set once in the container lineage, i.e.,
+# in the first Containerfile that includes an entrypoint.
+ENV SINGULARITY_NO_EVAL=1
