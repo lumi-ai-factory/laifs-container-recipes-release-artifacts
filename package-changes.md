@@ -1,15 +1,20 @@
-# Package changes
+# Package changes in lumi-multitorch
 
-- [u24r72f21m50t211](#u24r72f21m50t211): 38 apt packages, 132 pip packages
-- [u24r70f21m50t210](#u24r70f21m50t210): 106 apt packages, 228 pip packages
-- [u24r64f21m43t29](#u24r64f21m43t29): 158 apt packages, 187 pip packages
+- **[u24r72f21m50t213](#lumi-multitorch-u24r72f21m50t213)**: no packages
+- **[u24r72f21m50t211](#lumi-multitorch-u24r72f21m50t211)**: 38 apt packages, 132 pip packages
+- **[u24r70f21m50t210](#lumi-multitorch-u24r70f21m50t210)**: 106 apt packages, 228 pip packages
+- **[u24r64f21m43t29](#lumi-multitorch-u24r64f21m43t29)**: 158 apt packages, 187 pip packages
 
-## u24r72f21m50t211
+## lumi-multitorch-u24r72f21m50t213
+
+No packages.
+
+## lumi-multitorch-u24r72f21m50t211
 
 <details>
 <summary>Apt packages: 38</summary>
 
-| Package | u24r72f21m50t211-20261028_090706 | u24r72f21m50t211-20260929_104918 |
+| Package | 20261028_090706 | 20260929_104918 |
 |---|---|---|
 | `ca-certificates` | 20260816ubuntu0.24.04.1 | 20260601~24.04.1 |
 | `curl` | 8.5.0-2ubuntu10.16 | 8.5.0-2ubuntu10.15 |
@@ -55,7 +60,7 @@
 <details>
 <summary>Pip packages: 132</summary>
 
-| Package | u24r72f21m50t211-20261028_090706 | u24r72f21m50t211-20260929_104918 |
+| Package | 20261028_090706 | 20260929_104918 |
 |---|---|---|
 | `absl-py` | 2.5.1 | 2.5.0 |
 | `aiohttp` | 3.14.5 | 3.14.3 |
@@ -192,12 +197,12 @@
 
 </details>
 
-## u24r70f21m50t210
+## lumi-multitorch-u24r70f21m50t210
 
 <details>
 <summary>Apt packages: 106</summary>
 
-| Package | u24r70f21m50t210-20261123_101228 | u24r70f21m50t210-20260807_115122 | u24r70f21m50t210-20260731_122833 | u24r70f21m50t210-20260513_121430 | u24r70f21m50t210-20260415_130625 |
+| Package | 20261123_101228 | 20260807_115122 | 20260731_122833 | 20260513_121430 | 20260415_130625 |
 |---|---|---|---|---|---|
 | `aws-ofi-nccl` | 1.20.0-git-a2a6d08 | 1.20.0-git-a2a6d08 | 1.20.0-git-a2a6d08 | 1.19.1-git-206c02c | 1.18.0-git-c1b89cc |
 | `ca-certificates` | 20260816ubuntu0.24.04.2 | 20260601~24.04.1 | 20260601~24.04.1 | 20240203 | 20240203 |
@@ -311,7 +316,7 @@
 <details>
 <summary>Pip packages: 228</summary>
 
-| Package | u24r70f21m50t210-20261123_101228 | u24r70f21m50t210-20260807_115122 | u24r70f21m50t210-20260731_122833 | u24r70f21m50t210-20260513_121430 | u24r70f21m50t210-20260415_130625 |
+| Package | 20261123_101228 | 20260807_115122 | 20260731_122833 | 20260513_121430 | 20260415_130625 |
 |---|---|---|---|---|---|
 | `absl-py` | 2.5.0 | 2.5.0 | 2.5.0 | 2.4.0 | 2.4.0 |
 | `aiohappyeyeballs` | 2.7.1 | 2.7.1 | 2.7.1 | 2.6.1 | 2.6.1 |
@@ -544,12 +549,12 @@
 
 </details>
 
-## u24r64f21m43t29
+## lumi-multitorch-u24r64f21m43t29
 
 <details>
 <summary>Apt packages: 158</summary>
 
-| Package | u24r64f21m43t29-20261123_101228 | u24r64f21m43t29-20260319_153422 | u24r64f21m43t29-20260225_144743 | u24r64f21m43t29-20260216_093549 | u24r64f21m43t29-20260124_092648 | u24r64f21m43t29-20251209_134408 |
+| Package | 20261123_101228 | 20260319_153422 | 20260225_144743 | 20260216_093549 | 20260124_092648 | 20251209_134408 |
 |---|---|---|---|---|---|---|
 | `base-files` | 13ubuntu10.4 | 13ubuntu10.4 | 13ubuntu10.4 | 13ubuntu10.4 | 13ubuntu10.3 | 13ubuntu10.3 |
 | `binutils` | 2.42-4ubuntu2.10 | 2.42-4ubuntu2.10 | 2.42-4ubuntu2.8 | 2.42-4ubuntu2.8 | 2.42-4ubuntu2.8 | 2.42-4ubuntu2.7 |
@@ -715,7 +720,7 @@
 <details>
 <summary>Pip packages: 187</summary>
 
-| Package | u24r64f21m43t29-20261123_101228 | u24r64f21m43t29-20260319_153422 | u24r64f21m43t29-20260225_144743 | u24r64f21m43t29-20260216_093549 | u24r64f21m43t29-20260124_092648 | u24r64f21m43t29-20251209_134408 |
+| Package | 20261123_101228 | 20260319_153422 | 20260225_144743 | 20260216_093549 | 20260124_092648 | 20251209_134408 |
 |---|---|---|---|---|---|---|
 | `absl-py` | 2.4.0 | 2.4.0 | 2.4.0 | 2.4.0 | 2.3.1 | 2.3.1 |
 | `accelerate` | 1.13.0 | 1.13.0 | 1.12.0 | 1.12.0 | 1.12.0 | 1.12.0 |
