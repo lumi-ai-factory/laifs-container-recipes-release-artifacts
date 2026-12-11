@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:4cb152a9-cc0d-4b75-8e60-b2ee1cc1695f",
+  "serialNumber": "urn:uuid:e8bf1b00-778d-44ce-8526-1237caeeecdd",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-04T07:42:36Z",
+    "timestamp": "2026-12-11T08:04:46Z",
     "tools": {
       "components": [
         {
@@ -33,6 +33,10 @@
         {
           "type": "vcs",
           "url": "https://github.com/lumi-ai-factory/laifs-container-recipes"
+        },
+        {
+          "type": "release-notes",
+          "url": "https://github.com/lumi-ai-factory/laifs-container-recipes/releases/tag/lumi-multitorch-u24r72f21m50t213-20261203_155213"
         }
       ]
     }
